@@ -27,8 +27,9 @@
             <el-tag :type="row.status === 1 ? 'success' : 'info'">{{ row.status === 1 ? '开放' : '关闭' }}</el-tag>
           </template>
         </el-table-column>
-        <el-table-column label="操作" width="150">
+        <el-table-column label="操作" width="220">
           <template #default="{ row }">
+            <el-button link type="primary" @click="handleHalls(row)">展厅</el-button>
             <el-button link type="primary" @click="handleEdit(row)">编辑</el-button>
             <el-button link type="danger" @click="handleDelete(row)">删除</el-button>
           </template>
@@ -73,12 +74,68 @@
         <el-button type="primary" @click="handleSubmit">确定</el-button>
       </template>
     </el-dialog>
+    
+    <!-- 展厅管理对话框 -->
+    <el-dialog v-model="hallDialogVisible" :title="'展厅管理 - ' + currentMuseum.name" width="800px">
+      <div class="hall-header">
+        <el-button type="primary" size="small" @click="handleAddHall">新增展厅</el-button>
+      </div>
+      <el-table :data="hallList" v-loading="hallLoading">
+        <el-table-column prop="name" label="展厅名称" />
+        <el-table-column prop="floor" label="楼层" width="80" />
+        <el-table-column prop="area" label="面积(㎡)" width="100" />
+        <el-table-column prop="capacity" label="容量(人)" width="100" />
+        <el-table-column prop="description" label="描述" show-overflow-tooltip />
+        <el-table-column prop="status" label="状态" width="80">
+          <template #default="{ row }">
+            <el-tag :type="row.status === 1 ? 'success' : 'info'">{{ row.status === 1 ? '启用' : '禁用' }}</el-tag>
+          </template>
+        </el-table-column>
+        <el-table-column label="操作" width="120">
+          <template #default="{ row }">
+            <el-button link type="primary" @click="handleEditHall(row)">编辑</el-button>
+            <el-button link type="danger" @click="handleDeleteHall(row)">删除</el-button>
+          </template>
+        </el-table-column>
+      </el-table>
+    </el-dialog>
+    
+    <!-- 展厅表单对话框 -->
+    <el-dialog v-model="hallFormVisible" :title="hallFormTitle" width="500px">
+      <el-form ref="hallFormRef" :model="hallForm" :rules="hallRules" label-width="100px">
+        <el-form-item label="展厅名称" prop="name">
+          <el-input v-model="hallForm.name" />
+        </el-form-item>
+        <el-form-item label="楼层" prop="floor">
+          <el-input v-model="hallForm.floor" placeholder="如: 1F, B1" />
+        </el-form-item>
+        <el-form-item label="面积(㎡)" prop="area">
+          <el-input-number v-model="hallForm.area" :min="0" :precision="2" />
+        </el-form-item>
+        <el-form-item label="容量(人)" prop="capacity">
+          <el-input-number v-model="hallForm.capacity" :min="0" />
+        </el-form-item>
+        <el-form-item label="描述" prop="description">
+          <el-input v-model="hallForm.description" type="textarea" :rows="2" />
+        </el-form-item>
+        <el-form-item label="状态" prop="status">
+          <el-radio-group v-model="hallForm.status">
+            <el-radio :label="1">启用</el-radio>
+            <el-radio :label="0">禁用</el-radio>
+          </el-radio-group>
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <el-button @click="hallFormVisible = false">取消</el-button>
+        <el-button type="primary" @click="handleHallSubmit">确定</el-button>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
 <script setup>
 import { ref, reactive, onMounted } from 'vue'
-import { getMuseumList, createMuseum, updateMuseum, deleteMuseum } from '@/api/museum'
+import { getMuseumList, createMuseum, updateMuseum, deleteMuseum, getMuseumHalls, createMuseumHall, updateMuseumHall, deleteMuseumHall } from '@/api/museum'
 import { ElMessage, ElMessageBox } from 'element-plus'
 
 const loading = ref(false)
@@ -91,6 +148,17 @@ const formRef = ref()
 const queryParams = reactive({ pageNum: 1, pageSize: 10, name: '' })
 const form = reactive({ id: null, name: '', description: '', coverImage: '', address: '', phone: '', openTime: '', status: 1 })
 const rules = { name: [{ required: true, message: '请输入名称', trigger: 'blur' }] }
+
+// 展厅管理
+const hallDialogVisible = ref(false)
+const hallFormVisible = ref(false)
+const hallFormTitle = ref('')
+const hallLoading = ref(false)
+const hallList = ref([])
+const currentMuseum = ref({})
+const hallFormRef = ref()
+const hallForm = reactive({ id: null, name: '', floor: '', area: 0, capacity: 0, description: '', status: 1 })
+const hallRules = { name: [{ required: true, message: '请输入展厅名称', trigger: 'blur' }] }
 
 onMounted(() => loadData())
 
@@ -142,8 +210,58 @@ async function handleDelete(row) {
   ElMessage.success('删除成功')
   loadData()
 }
+
+// 展厅管理方法
+async function handleHalls(row) {
+  currentMuseum.value = row
+  hallDialogVisible.value = true
+  await loadHalls()
+}
+
+async function loadHalls() {
+  hallLoading.value = true
+  try {
+    const res = await getMuseumHalls(currentMuseum.value.id)
+    hallList.value = res.data || []
+  } finally {
+    hallLoading.value = false
+  }
+}
+
+function handleAddHall() {
+  hallFormTitle.value = '新增展厅'
+  Object.assign(hallForm, { id: null, name: '', floor: '', area: 0, capacity: 0, description: '', status: 1 })
+  hallFormVisible.value = true
+}
+
+function handleEditHall(row) {
+  hallFormTitle.value = '编辑展厅'
+  Object.assign(hallForm, row)
+  hallFormVisible.value = true
+}
+
+async function handleHallSubmit() {
+  await hallFormRef.value.validate()
+  if (hallForm.id) {
+    await updateMuseumHall(hallForm.id, hallForm)
+    ElMessage.success('更新成功')
+  } else {
+    await createMuseumHall(currentMuseum.value.id, hallForm)
+    ElMessage.success('创建成功')
+  }
+  hallFormVisible.value = false
+  loadHalls()
+}
+
+async function handleDeleteHall(row) {
+  await ElMessageBox.confirm('确定删除该展厅吗？', '提示', { type: 'warning' })
+  await deleteMuseumHall(row.id)
+  ElMessage.success('删除成功')
+  loadHalls()
+}
 </script>
 
 <style scoped>
 .card-header { display: flex; justify-content: space-between; align-items: center; }
+.hall-header { margin-bottom: 16px; }
 </style>

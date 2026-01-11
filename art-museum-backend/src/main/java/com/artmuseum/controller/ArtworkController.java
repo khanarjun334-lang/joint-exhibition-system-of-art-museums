@@ -2,8 +2,11 @@ package com.artmuseum.controller;
 
 import com.artmuseum.common.result.Result;
 import com.artmuseum.dto.ArtworkDTO;
+import com.artmuseum.dto.ArtworkLoanDTO;
 import com.artmuseum.service.ArtworkService;
+import com.artmuseum.service.ArtworkLoanService;
 import com.artmuseum.vo.ArtworkVO;
+import com.artmuseum.vo.ArtworkLoanVO;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
@@ -20,6 +23,9 @@ public class ArtworkController {
 
     @Autowired
     private ArtworkService artworkService;
+    
+    @Autowired
+    private ArtworkLoanService artworkLoanService;
 
     /**
      * 分页查询艺术品列表
@@ -90,6 +96,33 @@ public class ArtworkController {
     @GetMapping("/ranking")
     public Result<List<ArtworkVO>> ranking(@RequestParam(defaultValue = "10") Integer limit) {
         List<ArtworkVO> list = artworkService.ranking(limit);
+        return Result.success(list);
+    }
+
+    /**
+     * 艺术品借出
+     */
+    @PostMapping("/{id}/loan")
+    public Result<Void> loan(@PathVariable Long id, @RequestBody ArtworkLoanDTO dto) {
+        artworkLoanService.loan(id, dto);
+        return Result.success();
+    }
+
+    /**
+     * 艺术品归还
+     */
+    @PutMapping("/{id}/return")
+    public Result<Void> returnArtwork(@PathVariable Long id) {
+        artworkLoanService.returnArtwork(id);
+        return Result.success();
+    }
+
+    /**
+     * 获取借出历史
+     */
+    @GetMapping("/{id}/loan-history")
+    public Result<List<ArtworkLoanVO>> getLoanHistory(@PathVariable Long id) {
+        List<ArtworkLoanVO> list = artworkLoanService.getLoanHistory(id);
         return Result.success(list);
     }
 }

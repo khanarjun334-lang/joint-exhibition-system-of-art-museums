@@ -133,6 +133,11 @@ const routes = [
         path: 'artwork-content',
         name: 'ArtworkContentManage',
         component: () => import('@/views/admin/artworkContent/index.vue')
+      },
+      {
+        path: 'config',
+        name: 'ConfigManage',
+        component: () => import('@/views/admin/config/index.vue')
       }
     ]
   }

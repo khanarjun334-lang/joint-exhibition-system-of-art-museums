@@ -27,3 +27,15 @@ export function searchArtworks(params) {
 export function getArtworkRanking(limit = 10) {
   return request.get('/artworks/ranking', { params: { limit } })
 }
+
+export function loanArtwork(id, data) {
+  return request.post(`/artworks/${id}/loan`, data)
+}
+
+export function returnArtwork(id) {
+  return request.put(`/artworks/${id}/return`)
+}
+
+export function getArtworkLoanHistory(id) {
+  return request.get(`/artworks/${id}/loan-history`)
+}

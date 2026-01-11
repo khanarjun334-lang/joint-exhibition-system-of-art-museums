@@ -60,4 +60,17 @@ public interface ExhibitionService {
      * 从展览移除艺术品
      */
     void removeArtwork(Long exhibitionId, Long artworkId);
+
+    /**
+     * 提交展览审核
+     */
+    void submitForAudit(Long id);
+
+    /**
+     * 审核展览
+     * @param id 展览ID
+     * @param approved 是否通过
+     * @param rejectReason 拒绝原因(拒绝时必填)
+     */
+    void audit(Long id, Boolean approved, String rejectReason);
 }

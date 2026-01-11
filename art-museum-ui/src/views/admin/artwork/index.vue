@@ -23,9 +23,12 @@
         <el-table-column prop="categoryName" label="分类" />
         <el-table-column prop="museumName" label="所属美术馆" />
         <el-table-column prop="viewCount" label="浏览量" width="100" />
-        <el-table-column label="操作" width="150">
+        <el-table-column label="操作" width="260">
           <template #default="{ row }">
             <el-button link type="primary" @click="handleEdit(row)">编辑</el-button>
+            <el-button link type="warning" @click="handleLoan(row)" v-if="row.status !== 2">借出</el-button>
+            <el-button link type="success" @click="handleReturn(row)" v-if="row.status === 2">归还</el-button>
+            <el-button link type="info" @click="handleLoanHistory(row)">借出记录</el-button>
             <el-button link type="danger" @click="handleDelete(row)">删除</el-button>
           </template>
         </el-table-column>
@@ -62,12 +65,45 @@
         <el-button type="primary" @click="handleSubmit">确定</el-button>
       </template>
     </el-dialog>
+
+    <!-- 借出对话框 -->
+    <el-dialog v-model="loanDialogVisible" title="艺术品借出" width="500px">
+      <el-form :model="loanForm" label-width="120px">
+        <el-form-item label="借入美术馆" required>
+          <el-select v-model="loanForm.toMuseumId" placeholder="请选择借入美术馆">
+            <el-option v-for="m in museums" :key="m.id" :label="m.name" :value="m.id" />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="预计归还日期" required>
+          <el-date-picker v-model="loanForm.expectedReturnDate" type="date" placeholder="选择日期" value-format="YYYY-MM-DD" />
+        </el-form-item>
+        <el-form-item label="备注">
+          <el-input v-model="loanForm.remark" type="textarea" :rows="2" />
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <el-button @click="loanDialogVisible = false">取消</el-button>
+        <el-button type="primary" @click="submitLoan">确定借出</el-button>
+      </template>
+    </el-dialog>
+
+    <!-- 借出历史对话框 -->
+    <el-dialog v-model="loanHistoryDialogVisible" title="借出历史" width="800px">
+      <el-table :data="loanHistory" max-height="400">
+        <el-table-column prop="fromMuseumName" label="借出美术馆" />
+        <el-table-column prop="toMuseumName" label="借入美术馆" />
+        <el-table-column prop="loanDate" label="借出日期" />
+        <el-table-column prop="expectedReturnDate" label="预计归还" />
+        <el-table-column prop="returnDate" label="实际归还" />
+        <el-table-column prop="statusText" label="状态" />
+      </el-table>
+    </el-dialog>
   </div>
 </template>
 
 <script setup>
 import { ref, reactive, onMounted } from 'vue'
-import { getArtworkList, createArtwork, updateArtwork, deleteArtwork } from '@/api/artwork'
+import { getArtworkList, createArtwork, updateArtwork, deleteArtwork, loanArtwork, returnArtwork, getArtworkLoanHistory } from '@/api/artwork'
 import { getAllMuseums } from '@/api/museum'
 import { getCategoryTree } from '@/api/category'
 import { ElMessage, ElMessageBox } from 'element-plus'
@@ -80,6 +116,11 @@ const dialogTitle = ref('')
 const formRef = ref()
 const museums = ref([])
 const categories = ref([])
+const loanDialogVisible = ref(false)
+const loanHistoryDialogVisible = ref(false)
+const currentArtwork = ref(null)
+const loanHistory = ref([])
+const loanForm = reactive({ toMuseumId: null, exhibitionId: null, expectedReturnDate: '', remark: '' })
 
 const queryParams = reactive({ pageNum: 1, pageSize: 10, name: '' })
 const form = reactive({ id: null, name: '', museumId: null, categoryId: null, author: '', era: '', material: '', size: '', description: '', coverImage: '', status: 1 })
@@ -117,6 +158,37 @@ async function handleSubmit() {
 async function handleDelete(row) {
   await ElMessageBox.confirm('确定删除该艺术品吗？', '提示', { type: 'warning' })
   await deleteArtwork(row.id); ElMessage.success('删除成功'); loadData()
+}
+
+function handleLoan(row) {
+  currentArtwork.value = row
+  Object.assign(loanForm, { toMuseumId: null, exhibitionId: null, expectedReturnDate: '', remark: '' })
+  loanDialogVisible.value = true
+}
+
+async function submitLoan() {
+  if (!loanForm.toMuseumId || !loanForm.expectedReturnDate) {
+    ElMessage.warning('请填写借入美术馆和预计归还日期')
+    return
+  }
+  await loanArtwork(currentArtwork.value.id, loanForm)
+  ElMessage.success('借出成功')
+  loanDialogVisible.value = false
+  loadData()
+}
+
+async function handleReturn(row) {
+  await ElMessageBox.confirm('确定归还该艺术品吗？', '提示', { type: 'warning' })
+  await returnArtwork(row.id)
+  ElMessage.success('归还成功')
+  loadData()
+}
+
+async function handleLoanHistory(row) {
+  currentArtwork.value = row
+  const res = await getArtworkLoanHistory(row.id)
+  loanHistory.value = res.data || []
+  loanHistoryDialogVisible.value = true
 }
 </script>
 

@@ -3,8 +3,11 @@ package com.artmuseum.controller;
 import com.artmuseum.common.result.Result;
 import com.artmuseum.common.utils.UserContext;
 import com.artmuseum.dto.ReservationDTO;
+import com.artmuseum.dto.WaitlistDTO;
 import com.artmuseum.service.ReservationService;
+import com.artmuseum.service.WaitlistService;
 import com.artmuseum.vo.ReservationVO;
+import com.artmuseum.vo.WaitlistVO;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -24,6 +27,9 @@ public class ReservationController {
 
     @Autowired
     private ReservationService reservationService;
+    
+    @Autowired
+    private WaitlistService waitlistService;
 
     /**
      * 分页查询预约列表(管理端)
@@ -87,5 +93,35 @@ public class ReservationController {
     public Result<List<Map<String, Object>>> getAvailableDates(@PathVariable Long exhibitionId) {
         List<Map<String, Object>> dates = reservationService.getAvailableDates(exhibitionId);
         return Result.success(dates);
+    }
+
+    /**
+     * 加入候补队列
+     */
+    @PostMapping("/waitlist")
+    public Result<Void> joinWaitlist(@RequestBody WaitlistDTO dto) {
+        Long userId = UserContext.getUserId();
+        waitlistService.joinWaitlist(dto, userId);
+        return Result.success();
+    }
+
+    /**
+     * 取消候补
+     */
+    @DeleteMapping("/waitlist/{id}")
+    public Result<Void> cancelWaitlist(@PathVariable Long id) {
+        Long userId = UserContext.getUserId();
+        waitlistService.cancelWaitlist(id, userId);
+        return Result.success();
+    }
+
+    /**
+     * 我的候补列表
+     */
+    @GetMapping("/my-waitlist")
+    public Result<List<WaitlistVO>> getMyWaitlist() {
+        Long userId = UserContext.getUserId();
+        List<WaitlistVO> list = waitlistService.getMyWaitlist(userId);
+        return Result.success(list);
     }
 }

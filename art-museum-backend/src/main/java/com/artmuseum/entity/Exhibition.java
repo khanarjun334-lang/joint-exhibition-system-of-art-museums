@@ -59,9 +59,19 @@ public class Exhibition implements Serializable {
     private BigDecimal ticketPrice;
 
     /**
-     * 状态: 0-草稿, 1-已发布, 2-进行中, 3-已结束
+     * 状态: 0-草稿, 1-待审核, 2-已发布, 3-进行中, 4-已结束, 5-已拒绝
      */
     private Integer status;
+
+    /**
+     * 拒绝原因
+     */
+    private String rejectReason;
+
+    /**
+     * 展厅ID
+     */
+    private Long hallId;
 
     /**
      * 是否联展

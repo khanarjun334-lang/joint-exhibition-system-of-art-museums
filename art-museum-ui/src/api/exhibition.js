@@ -39,3 +39,13 @@ export function addArtworkToExhibition(id, artworkId) {
 export function removeArtworkFromExhibition(id, artworkId) {
   return request.delete(`/exhibitions/${id}/artworks/${artworkId}`)
 }
+
+export function submitExhibitionForAudit(id) {
+  return request.post(`/exhibitions/${id}/submit`)
+}
+
+export function auditExhibition(id, approved, rejectReason) {
+  return request.put(`/exhibitions/${id}/audit`, null, { 
+    params: { approved, rejectReason } 
+  })
+}

@@ -18,11 +18,13 @@
         <el-table-column prop="startDate" label="开始日期" />
         <el-table-column prop="endDate" label="结束日期" />
         <el-table-column prop="statusText" label="状态" />
-        <el-table-column label="操作" width="260">
+        <el-table-column label="操作" width="340">
           <template #default="{ row }">
             <el-button link type="primary" @click="handleEdit(row)">编辑</el-button>
             <el-button link type="info" @click="handleManageArtworks(row)">艺术品</el-button>
-            <el-button link type="success" @click="handlePublish(row)" v-if="row.status === 0">发布</el-button>
+            <el-button link type="warning" @click="handleSubmitAudit(row)" v-if="row.status === 0 || row.status === 5">提交审核</el-button>
+            <el-button link type="success" @click="handleAudit(row, true)" v-if="row.status === 1">通过</el-button>
+            <el-button link type="danger" @click="handleAudit(row, false)" v-if="row.status === 1">拒绝</el-button>
             <el-button link type="danger" @click="handleDelete(row)">删除</el-button>
           </template>
         </el-table-column>
@@ -89,7 +91,7 @@
 
 <script setup>
 import { ref, reactive, onMounted, computed } from 'vue'
-import { getExhibitionList, createExhibition, updateExhibition, deleteExhibition, publishExhibition, getExhibitionArtworks, addArtworkToExhibition, removeArtworkFromExhibition } from '@/api/exhibition'
+import { getExhibitionList, createExhibition, updateExhibition, deleteExhibition, publishExhibition, getExhibitionArtworks, addArtworkToExhibition, removeArtworkFromExhibition, submitExhibitionForAudit, auditExhibition } from '@/api/exhibition'
 import { getAllMuseums } from '@/api/museum'
 import { getArtworkList } from '@/api/artwork'
 import { ElMessage, ElMessageBox } from 'element-plus'
@@ -164,6 +166,31 @@ async function handleRemoveArtwork(row) {
 async function handleSubmit() { await formRef.value.validate(); if (form.id) { await updateExhibition(form.id, form); ElMessage.success('更新成功') } else { await createExhibition(form); ElMessage.success('创建成功') }; dialogVisible.value = false; loadData() }
 async function handleDelete(row) { await ElMessageBox.confirm('确定删除该展览吗？', '提示', { type: 'warning' }); await deleteExhibition(row.id); ElMessage.success('删除成功'); loadData() }
 async function handlePublish(row) { await ElMessageBox.confirm('确定发布该展览吗？', '提示', { type: 'warning' }); await publishExhibition(row.id); ElMessage.success('发布成功'); loadData() }
+
+async function handleSubmitAudit(row) { 
+  await ElMessageBox.confirm('确定提交该展览进行审核吗？', '提示', { type: 'warning' })
+  await submitExhibitionForAudit(row.id)
+  ElMessage.success('提交审核成功')
+  loadData() 
+}
+
+async function handleAudit(row, approved) {
+  if (approved) {
+    await ElMessageBox.confirm('确定审核通过该展览吗？', '提示', { type: 'warning' })
+    await auditExhibition(row.id, true, '')
+    ElMessage.success('审核通过')
+  } else {
+    const { value } = await ElMessageBox.prompt('请输入拒绝原因', '审核拒绝', {
+      confirmButtonText: '确定',
+      cancelButtonText: '取消',
+      inputPattern: /.+/,
+      inputErrorMessage: '拒绝原因不能为空'
+    })
+    await auditExhibition(row.id, false, value)
+    ElMessage.success('已拒绝')
+  }
+  loadData()
+}
 </script>
 
 <style scoped>

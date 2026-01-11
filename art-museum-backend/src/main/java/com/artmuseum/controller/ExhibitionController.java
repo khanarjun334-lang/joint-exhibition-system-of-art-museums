@@ -121,4 +121,24 @@ public class ExhibitionController {
         exhibitionService.removeArtwork(id, artworkId);
         return Result.success();
     }
+
+    /**
+     * 提交展览审核
+     */
+    @PostMapping("/{id}/submit")
+    public Result<Void> submitForAudit(@PathVariable Long id) {
+        exhibitionService.submitForAudit(id);
+        return Result.success();
+    }
+
+    /**
+     * 审核展览
+     */
+    @PutMapping("/{id}/audit")
+    public Result<Void> audit(@PathVariable Long id,
+                              @RequestParam Boolean approved,
+                              @RequestParam(required = false) String rejectReason) {
+        exhibitionService.audit(id, approved, rejectReason);
+        return Result.success();
+    }
 }

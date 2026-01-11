@@ -23,3 +23,20 @@ export function updateMuseum(id, data) {
 export function deleteMuseum(id) {
   return request.delete(`/museums/${id}`)
 }
+
+// 展厅管理
+export function getMuseumHalls(museumId) {
+  return request.get(`/museums/${museumId}/halls`)
+}
+
+export function createMuseumHall(museumId, data) {
+  return request.post(`/museums/${museumId}/halls`, data)
+}
+
+export function updateMuseumHall(id, data) {
+  return request.put(`/halls/${id}`, data)
+}
+
+export function deleteMuseumHall(id) {
+  return request.delete(`/halls/${id}`)
+}

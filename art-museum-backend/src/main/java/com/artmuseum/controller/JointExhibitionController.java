@@ -2,9 +2,14 @@ package com.artmuseum.controller;
 
 import com.artmuseum.common.result.Result;
 import com.artmuseum.dto.JointExhibitionDTO;
+import com.artmuseum.dto.JointExhibitionArtworkDTO;
 import com.artmuseum.service.JointExhibitionService;
+import com.artmuseum.service.JointExhibitionArtworkService;
+import com.artmuseum.service.JointExhibitionSettlementService;
 import com.artmuseum.vo.JointExhibitionMemberVO;
 import com.artmuseum.vo.JointExhibitionVO;
+import com.artmuseum.vo.JointExhibitionArtworkVO;
+import com.artmuseum.vo.JointExhibitionSettlementVO;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
@@ -21,6 +26,12 @@ public class JointExhibitionController {
 
     @Autowired
     private JointExhibitionService jointExhibitionService;
+    
+    @Autowired
+    private JointExhibitionArtworkService jointArtworkService;
+    
+    @Autowired
+    private JointExhibitionSettlementService settlementService;
 
     /**
      * 分页查询联合展览列表
@@ -97,5 +108,50 @@ public class JointExhibitionController {
     public Result<List<JointExhibitionMemberVO>> getMembers(@PathVariable Long id) {
         List<JointExhibitionMemberVO> members = jointExhibitionService.getMembers(id);
         return Result.success(members);
+    }
+
+    /**
+     * 提交参展艺术品
+     */
+    @PostMapping("/{id}/artworks")
+    public Result<Void> submitArtwork(@PathVariable Long id, @RequestBody JointExhibitionArtworkDTO dto) {
+        jointArtworkService.submitArtwork(id, dto);
+        return Result.success();
+    }
+
+    /**
+     * 获取参展艺术品列表
+     */
+    @GetMapping("/{id}/artworks")
+    public Result<List<JointExhibitionArtworkVO>> getArtworks(@PathVariable Long id) {
+        List<JointExhibitionArtworkVO> list = jointArtworkService.getArtworks(id);
+        return Result.success(list);
+    }
+
+    /**
+     * 审核参展艺术品
+     */
+    @PutMapping("/{id}/artworks/{artworkId}/audit")
+    public Result<Void> auditArtwork(@PathVariable Long id, @PathVariable Long artworkId, @RequestParam Boolean approved) {
+        jointArtworkService.auditArtwork(id, artworkId, approved);
+        return Result.success();
+    }
+
+    /**
+     * 获取结算信息
+     */
+    @GetMapping("/{id}/settlement")
+    public Result<List<JointExhibitionSettlementVO>> getSettlement(@PathVariable Long id) {
+        List<JointExhibitionSettlementVO> list = settlementService.getSettlement(id);
+        return Result.success(list);
+    }
+
+    /**
+     * 执行结算
+     */
+    @PostMapping("/{id}/settlement")
+    public Result<Void> executeSettlement(@PathVariable Long id) {
+        settlementService.executeSettlement(id);
+        return Result.success();
     }
 }

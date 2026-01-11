@@ -215,10 +215,48 @@ public class ExhibitionServiceImpl implements ExhibitionService {
         if (status == null) return "";
         switch (status) {
             case 0: return "草稿";
-            case 1: return "已发布";
-            case 2: return "进行中";
-            case 3: return "已结束";
+            case 1: return "待审核";
+            case 2: return "已发布";
+            case 3: return "进行中";
+            case 4: return "已结束";
+            case 5: return "已拒绝";
             default: return "";
         }
+    }
+
+    @Override
+    public void submitForAudit(Long id) {
+        Exhibition exhibition = exhibitionMapper.selectById(id);
+        if (exhibition == null) {
+            throw new BusinessException(ResultCode.EXHIBITION_NOT_FOUND);
+        }
+        // 只有草稿或已拒绝状态可以提交审核
+        if (exhibition.getStatus() != 0 && exhibition.getStatus() != 5) {
+            throw new BusinessException(ResultCode.EXHIBITION_STATUS_ERROR);
+        }
+        exhibition.setStatus(1); // 待审核
+        exhibitionMapper.updateById(exhibition);
+    }
+
+    @Override
+    public void audit(Long id, Boolean approved, String rejectReason) {
+        Exhibition exhibition = exhibitionMapper.selectById(id);
+        if (exhibition == null) {
+            throw new BusinessException(ResultCode.EXHIBITION_NOT_FOUND);
+        }
+        // 只有待审核状态可以审核
+        if (exhibition.getStatus() != 1) {
+            throw new BusinessException(ResultCode.EXHIBITION_STATUS_ERROR);
+        }
+        if (approved) {
+            exhibition.setStatus(2); // 已发布
+        } else {
+            if (!StringUtils.hasText(rejectReason)) {
+                throw new BusinessException("拒绝原因不能为空");
+            }
+            exhibition.setStatus(5); // 已拒绝
+            exhibition.setRejectReason(rejectReason);
+        }
+        exhibitionMapper.updateById(exhibition);
     }
 }
