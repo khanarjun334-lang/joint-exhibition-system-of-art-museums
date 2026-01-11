@@ -1,0 +1,41 @@
+import request from '@/utils/request'
+
+export function getExhibitionList(params) {
+  return request.get('/exhibitions', { params })
+}
+
+export function getPublishedExhibitions(params) {
+  return request.get('/exhibitions/published', { params })
+}
+
+export function getExhibitionById(id) {
+  return request.get(`/exhibitions/${id}`)
+}
+
+export function createExhibition(data) {
+  return request.post('/exhibitions', data)
+}
+
+export function updateExhibition(id, data) {
+  return request.put(`/exhibitions/${id}`, data)
+}
+
+export function deleteExhibition(id) {
+  return request.delete(`/exhibitions/${id}`)
+}
+
+export function publishExhibition(id) {
+  return request.put(`/exhibitions/${id}/publish`)
+}
+
+export function getExhibitionArtworks(id) {
+  return request.get(`/exhibitions/${id}/artworks`)
+}
+
+export function addArtworkToExhibition(id, artworkId) {
+  return request.post(`/exhibitions/${id}/artworks`, null, { params: { artworkId } })
+}
+
+export function removeArtworkFromExhibition(id, artworkId) {
+  return request.delete(`/exhibitions/${id}/artworks/${artworkId}`)
+}

@@ -1,0 +1,173 @@
+<template>
+  <div class="exhibition-manage">
+    <el-card>
+      <template #header>
+        <div class="card-header">
+          <span>展览管理</span>
+          <el-button type="primary" @click="handleAdd">新增展览</el-button>
+        </div>
+      </template>
+      <el-form :inline="true" :model="queryParams" @submit.prevent="loadData">
+        <el-form-item label="名称"><el-input v-model="queryParams.name" placeholder="请输入名称" clearable /></el-form-item>
+        <el-form-item><el-button type="primary" @click="loadData">查询</el-button><el-button @click="resetQuery">重置</el-button></el-form-item>
+      </el-form>
+      <el-table :data="tableData" v-loading="loading">
+        <el-table-column prop="id" label="ID" width="80" />
+        <el-table-column prop="name" label="名称" />
+        <el-table-column prop="museumName" label="美术馆" />
+        <el-table-column prop="startDate" label="开始日期" />
+        <el-table-column prop="endDate" label="结束日期" />
+        <el-table-column prop="statusText" label="状态" />
+        <el-table-column label="操作" width="260">
+          <template #default="{ row }">
+            <el-button link type="primary" @click="handleEdit(row)">编辑</el-button>
+            <el-button link type="info" @click="handleManageArtworks(row)">艺术品</el-button>
+            <el-button link type="success" @click="handlePublish(row)" v-if="row.status === 0">发布</el-button>
+            <el-button link type="danger" @click="handleDelete(row)">删除</el-button>
+          </template>
+        </el-table-column>
+      </el-table>
+      <el-pagination v-model:current-page="queryParams.pageNum" v-model:page-size="queryParams.pageSize" :total="total" :page-sizes="[10, 20, 50]" layout="total, sizes, prev, pager, next" @size-change="loadData" @current-change="loadData" />
+    </el-card>
+
+    <!-- 基本信息对话框 -->
+    <el-dialog v-model="dialogVisible" :title="dialogTitle" width="600px">
+      <el-form ref="formRef" :model="form" :rules="rules" label-width="100px">
+        <el-form-item label="名称" prop="name"><el-input v-model="form.name" /></el-form-item>
+        <el-form-item label="美术馆" prop="museumId">
+          <el-select v-model="form.museumId" placeholder="请选择美术馆">
+            <el-option v-for="m in museums" :key="m.id" :label="m.name" :value="m.id" />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="日期范围">
+          <el-date-picker v-model="form.startDate" type="date" placeholder="开始日期" value-format="YYYY-MM-DD" style="width: 45%" />
+          <span style="margin: 0 5px">-</span>
+          <el-date-picker v-model="form.endDate" type="date" placeholder="结束日期" value-format="YYYY-MM-DD" style="width: 45%" />
+        </el-form-item>
+        <el-form-item label="每日限额"><el-input-number v-model="form.dailyLimit" :min="1" /></el-form-item>
+        <el-form-item label="票价"><el-input-number v-model="form.ticketPrice" :min="0" :precision="2" /></el-form-item>
+        <el-form-item label="描述"><el-input v-model="form.description" type="textarea" :rows="3" /></el-form-item>
+      </el-form>
+      <template #footer><el-button @click="dialogVisible = false">取消</el-button><el-button type="primary" @click="handleSubmit">确定</el-button></template>
+    </el-dialog>
+
+    <!-- 艺术品管理对话框 -->
+    <el-dialog v-model="artworkDialogVisible" title="展览艺术品管理" width="800px">
+      <div class="artwork-manage-header">
+        <span>当前展览：{{ currentExhibition?.name }}</span>
+        <el-button type="primary" size="small" @click="showAddArtwork = true">添加艺术品</el-button>
+      </div>
+      <el-table :data="exhibitionArtworks" v-loading="artworkLoading" max-height="400">
+        <el-table-column prop="id" label="ID" width="80" />
+        <el-table-column label="封面" width="80">
+          <template #default="{ row }">
+            <el-image :src="row.coverImage" style="width: 50px; height: 50px" fit="cover" />
+          </template>
+        </el-table-column>
+        <el-table-column prop="name" label="名称" />
+        <el-table-column prop="author" label="作者" />
+        <el-table-column prop="categoryName" label="分类" />
+        <el-table-column label="操作" width="100">
+          <template #default="{ row }">
+            <el-button link type="danger" @click="handleRemoveArtwork(row)">移除</el-button>
+          </template>
+        </el-table-column>
+      </el-table>
+
+      <!-- 添加艺术品 -->
+      <div v-if="showAddArtwork" class="add-artwork-section">
+        <el-divider>添加艺术品</el-divider>
+        <el-select v-model="selectedArtworkId" placeholder="选择艺术品" filterable style="width: 300px">
+          <el-option v-for="a in availableArtworks" :key="a.id" :label="`${a.name} - ${a.author}`" :value="a.id" />
+        </el-select>
+        <el-button type="primary" @click="handleAddArtwork" :disabled="!selectedArtworkId" style="margin-left: 10px">确认添加</el-button>
+        <el-button @click="showAddArtwork = false">取消</el-button>
+      </div>
+    </el-dialog>
+  </div>
+</template>
+
+<script setup>
+import { ref, reactive, onMounted, computed } from 'vue'
+import { getExhibitionList, createExhibition, updateExhibition, deleteExhibition, publishExhibition, getExhibitionArtworks, addArtworkToExhibition, removeArtworkFromExhibition } from '@/api/exhibition'
+import { getAllMuseums } from '@/api/museum'
+import { getArtworkList } from '@/api/artwork'
+import { ElMessage, ElMessageBox } from 'element-plus'
+
+const loading = ref(false)
+const tableData = ref([])
+const total = ref(0)
+const dialogVisible = ref(false)
+const dialogTitle = ref('')
+const formRef = ref()
+const museums = ref([])
+
+const artworkDialogVisible = ref(false)
+const artworkLoading = ref(false)
+const currentExhibition = ref(null)
+const exhibitionArtworks = ref([])
+const allArtworks = ref([])
+const showAddArtwork = ref(false)
+const selectedArtworkId = ref(null)
+
+const availableArtworks = computed(() => {
+  const existingIds = exhibitionArtworks.value.map(a => a.id)
+  return allArtworks.value.filter(a => !existingIds.includes(a.id))
+})
+
+const queryParams = reactive({ pageNum: 1, pageSize: 10, name: '' })
+const form = reactive({ id: null, name: '', museumId: null, description: '', startDate: '', endDate: '', dailyLimit: 100, ticketPrice: 0 })
+const rules = { name: [{ required: true, message: '请输入名称', trigger: 'blur' }], museumId: [{ required: true, message: '请选择美术馆', trigger: 'change' }] }
+
+onMounted(async () => {
+  loadData()
+  const [museumRes, artworkRes] = await Promise.all([getAllMuseums(), getArtworkList({ pageNum: 1, pageSize: 1000 })])
+  museums.value = museumRes.data
+  allArtworks.value = artworkRes.data.records || []
+})
+
+async function loadData() { loading.value = true; try { const res = await getExhibitionList(queryParams); tableData.value = res.data.records; total.value = res.data.total } finally { loading.value = false } }
+function resetQuery() { queryParams.name = ''; queryParams.pageNum = 1; loadData() }
+function handleAdd() { dialogTitle.value = '新增展览'; Object.assign(form, { id: null, name: '', museumId: null, description: '', startDate: '', endDate: '', dailyLimit: 100, ticketPrice: 0 }); dialogVisible.value = true }
+function handleEdit(row) { dialogTitle.value = '编辑展览'; Object.assign(form, row); dialogVisible.value = true }
+
+async function handleManageArtworks(row) {
+  currentExhibition.value = row
+  showAddArtwork.value = false
+  selectedArtworkId.value = null
+  artworkDialogVisible.value = true
+  await loadExhibitionArtworks()
+}
+
+async function loadExhibitionArtworks() {
+  artworkLoading.value = true
+  try {
+    const res = await getExhibitionArtworks(currentExhibition.value.id)
+    exhibitionArtworks.value = res.data || []
+  } finally { artworkLoading.value = false }
+}
+
+async function handleAddArtwork() {
+  await addArtworkToExhibition(currentExhibition.value.id, selectedArtworkId.value)
+  ElMessage.success('添加成功')
+  selectedArtworkId.value = null
+  await loadExhibitionArtworks()
+}
+
+async function handleRemoveArtwork(row) {
+  await ElMessageBox.confirm('确定从展览中移除该艺术品吗？', '提示', { type: 'warning' })
+  await removeArtworkFromExhibition(currentExhibition.value.id, row.id)
+  ElMessage.success('移除成功')
+  await loadExhibitionArtworks()
+}
+
+async function handleSubmit() { await formRef.value.validate(); if (form.id) { await updateExhibition(form.id, form); ElMessage.success('更新成功') } else { await createExhibition(form); ElMessage.success('创建成功') }; dialogVisible.value = false; loadData() }
+async function handleDelete(row) { await ElMessageBox.confirm('确定删除该展览吗？', '提示', { type: 'warning' }); await deleteExhibition(row.id); ElMessage.success('删除成功'); loadData() }
+async function handlePublish(row) { await ElMessageBox.confirm('确定发布该展览吗？', '提示', { type: 'warning' }); await publishExhibition(row.id); ElMessage.success('发布成功'); loadData() }
+</script>
+
+<style scoped>
+.card-header { display: flex; justify-content: space-between; align-items: center; }
+.artwork-manage-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+.add-artwork-section { margin-top: 16px; padding: 16px; background: #f5f7fa; border-radius: 8px; }
+</style>

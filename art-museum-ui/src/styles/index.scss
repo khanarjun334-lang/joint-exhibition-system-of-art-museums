@@ -1,0 +1,45 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+  font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+// 后台管理样式
+.el-pagination {
+  margin-top: 20px;
+  justify-content: flex-end;
+}
+
+// 前台门户样式变量
+:root {
+  --portal-primary: #1d2129;
+  --portal-secondary: #4e5969;
+  --portal-accent: #165dff;
+  --portal-bg: #f7f8fa;
+  --portal-card-bg: #ffffff;
+  --portal-border: #e5e6eb;
+  --portal-text: #1d2129;
+  --portal-text-secondary: #86909c;
+}
+
+// 前台通用样式
+.portal-page {
+  min-height: calc(100vh - 140px);
+  background: var(--portal-bg);
+}
+
+// 禁止渐变色，使用纯色
+.no-gradient {
+  background-image: none !important;
+}

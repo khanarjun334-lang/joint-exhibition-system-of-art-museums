@@ -1,0 +1,224 @@
+package com.artmuseum.service.impl;
+
+import com.artmuseum.common.exception.BusinessException;
+import com.artmuseum.common.result.ResultCode;
+import com.artmuseum.dto.ExhibitionDTO;
+import com.artmuseum.entity.ArtMuseum;
+import com.artmuseum.entity.Artwork;
+import com.artmuseum.entity.Exhibition;
+import com.artmuseum.entity.ExhibitionArtwork;
+import com.artmuseum.mapper.ArtMuseumMapper;
+import com.artmuseum.mapper.ArtworkMapper;
+import com.artmuseum.mapper.ExhibitionArtworkMapper;
+import com.artmuseum.mapper.ExhibitionMapper;
+import com.artmuseum.service.ExhibitionService;
+import com.artmuseum.vo.ArtworkVO;
+import com.artmuseum.vo.ExhibitionVO;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import org.springframework.beans.BeanUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Collectors;
+
+/**
+ * 展览服务实现类
+ */
+@Service
+public class ExhibitionServiceImpl implements ExhibitionService {
+
+    @Autowired
+    private ExhibitionMapper exhibitionMapper;
+
+    @Autowired
+    private ExhibitionArtworkMapper exhibitionArtworkMapper;
+
+    @Autowired
+    private ArtMuseumMapper artMuseumMapper;
+
+    @Autowired
+    private ArtworkMapper artworkMapper;
+
+    @Override
+    public IPage<ExhibitionVO> page(Integer pageNum, Integer pageSize, String name, Long museumId, Integer status) {
+        Page<Exhibition> page = new Page<>(pageNum, pageSize);
+        LambdaQueryWrapper<Exhibition> wrapper = new LambdaQueryWrapper<>();
+        if (StringUtils.hasText(name)) {
+            wrapper.like(Exhibition::getName, name);
+        }
+        if (museumId != null) {
+            wrapper.eq(Exhibition::getMuseumId, museumId);
+        }
+        if (status != null) {
+            wrapper.eq(Exhibition::getStatus, status);
+        }
+        wrapper.orderByDesc(Exhibition::getCreateTime);
+        IPage<Exhibition> exhibitionPage = exhibitionMapper.selectPage(page, wrapper);
+        return exhibitionPage.convert(this::toVO);
+    }
+
+    @Override
+    public IPage<ExhibitionVO> pagePublished(Integer pageNum, Integer pageSize, String name, Long museumId) {
+        Page<Exhibition> page = new Page<>(pageNum, pageSize);
+        LambdaQueryWrapper<Exhibition> wrapper = new LambdaQueryWrapper<>();
+        if (StringUtils.hasText(name)) {
+            wrapper.like(Exhibition::getName, name);
+        }
+        if (museumId != null) {
+            wrapper.eq(Exhibition::getMuseumId, museumId);
+        }
+        // 只查询已发布和进行中的展览
+        wrapper.in(Exhibition::getStatus, 1, 2);
+        wrapper.orderByDesc(Exhibition::getStartDate);
+        IPage<Exhibition> exhibitionPage = exhibitionMapper.selectPage(page, wrapper);
+        return exhibitionPage.convert(this::toVO);
+    }
+
+    @Override
+    public ExhibitionVO getById(Long id) {
+        Exhibition exhibition = exhibitionMapper.selectById(id);
+        if (exhibition == null) {
+            throw new BusinessException(ResultCode.EXHIBITION_NOT_FOUND);
+        }
+        ExhibitionVO vo = toVO(exhibition);
+        // 获取展览艺术品列表
+        vo.setArtworks(getArtworks(id));
+        return vo;
+    }
+
+    @Override
+    public void create(ExhibitionDTO dto) {
+        Exhibition exhibition = new Exhibition();
+        BeanUtils.copyProperties(dto, exhibition);
+        exhibition.setStatus(0); // 草稿状态
+        exhibition.setIsJoint(0);
+        exhibitionMapper.insert(exhibition);
+    }
+
+    @Override
+    public void update(ExhibitionDTO dto) {
+        Exhibition exhibition = exhibitionMapper.selectById(dto.getId());
+        if (exhibition == null) {
+            throw new BusinessException(ResultCode.EXHIBITION_NOT_FOUND);
+        }
+        BeanUtils.copyProperties(dto, exhibition);
+        exhibitionMapper.updateById(exhibition);
+    }
+
+    @Override
+    public void delete(Long id) {
+        Exhibition exhibition = exhibitionMapper.selectById(id);
+        if (exhibition == null) {
+            throw new BusinessException(ResultCode.EXHIBITION_NOT_FOUND);
+        }
+        // 删除展览艺术品关联
+        exhibitionArtworkMapper.delete(
+            new LambdaQueryWrapper<ExhibitionArtwork>().eq(ExhibitionArtwork::getExhibitionId, id)
+        );
+        exhibitionMapper.deleteById(id);
+    }
+
+    @Override
+    public void publish(Long id) {
+        Exhibition exhibition = exhibitionMapper.selectById(id);
+        if (exhibition == null) {
+            throw new BusinessException(ResultCode.EXHIBITION_NOT_FOUND);
+        }
+        if (exhibition.getStatus() != 0) {
+            throw new BusinessException(ResultCode.EXHIBITION_STATUS_ERROR);
+        }
+        exhibition.setStatus(1); // 已发布
+        exhibitionMapper.updateById(exhibition);
+    }
+
+    @Override
+    public List<ArtworkVO> getArtworks(Long exhibitionId) {
+        List<ExhibitionArtwork> relations = exhibitionArtworkMapper.selectList(
+            new LambdaQueryWrapper<ExhibitionArtwork>()
+                .eq(ExhibitionArtwork::getExhibitionId, exhibitionId)
+                .orderByAsc(ExhibitionArtwork::getSort)
+        );
+        if (relations.isEmpty()) {
+            return new ArrayList<>();
+        }
+        List<Long> artworkIds = relations.stream()
+            .map(ExhibitionArtwork::getArtworkId)
+            .collect(Collectors.toList());
+        List<Artwork> artworks = artworkMapper.selectBatchIds(artworkIds);
+        return artworks.stream().map(this::toArtworkVO).collect(Collectors.toList());
+    }
+
+    @Override
+    public void addArtwork(Long exhibitionId, Long artworkId) {
+        // 检查展览是否存在
+        Exhibition exhibition = exhibitionMapper.selectById(exhibitionId);
+        if (exhibition == null) {
+            throw new BusinessException(ResultCode.EXHIBITION_NOT_FOUND);
+        }
+        // 检查艺术品是否存在
+        Artwork artwork = artworkMapper.selectById(artworkId);
+        if (artwork == null) {
+            throw new BusinessException(ResultCode.ARTWORK_NOT_FOUND);
+        }
+        // 检查是否已添加
+        Long count = exhibitionArtworkMapper.selectCount(
+            new LambdaQueryWrapper<ExhibitionArtwork>()
+                .eq(ExhibitionArtwork::getExhibitionId, exhibitionId)
+                .eq(ExhibitionArtwork::getArtworkId, artworkId)
+        );
+        if (count > 0) {
+            return; // 已存在，不重复添加
+        }
+        ExhibitionArtwork relation = new ExhibitionArtwork();
+        relation.setExhibitionId(exhibitionId);
+        relation.setArtworkId(artworkId);
+        relation.setSort(0);
+        exhibitionArtworkMapper.insert(relation);
+    }
+
+    @Override
+    public void removeArtwork(Long exhibitionId, Long artworkId) {
+        exhibitionArtworkMapper.delete(
+            new LambdaQueryWrapper<ExhibitionArtwork>()
+                .eq(ExhibitionArtwork::getExhibitionId, exhibitionId)
+                .eq(ExhibitionArtwork::getArtworkId, artworkId)
+        );
+    }
+
+    private ExhibitionVO toVO(Exhibition exhibition) {
+        ExhibitionVO vo = new ExhibitionVO();
+        BeanUtils.copyProperties(exhibition, vo);
+        // 获取美术馆名称
+        if (exhibition.getMuseumId() != null) {
+            ArtMuseum museum = artMuseumMapper.selectById(exhibition.getMuseumId());
+            if (museum != null) {
+                vo.setMuseumName(museum.getName());
+            }
+        }
+        // 设置状态文本
+        vo.setStatusText(getStatusText(exhibition.getStatus()));
+        return vo;
+    }
+
+    private ArtworkVO toArtworkVO(Artwork artwork) {
+        ArtworkVO vo = new ArtworkVO();
+        BeanUtils.copyProperties(artwork, vo);
+        return vo;
+    }
+
+    private String getStatusText(Integer status) {
+        if (status == null) return "";
+        switch (status) {
+            case 0: return "草稿";
+            case 1: return "已发布";
+            case 2: return "进行中";
+            case 3: return "已结束";
+            default: return "";
+        }
+    }
+}

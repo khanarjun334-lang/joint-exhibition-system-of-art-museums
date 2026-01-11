@@ -1,0 +1,63 @@
+package com.artmuseum.service;
+
+import com.artmuseum.dto.ExhibitionDTO;
+import com.artmuseum.vo.ArtworkVO;
+import com.artmuseum.vo.ExhibitionVO;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import java.util.List;
+
+/**
+ * 展览服务接口
+ */
+public interface ExhibitionService {
+
+    /**
+     * 分页查询展览(管理端)
+     */
+    IPage<ExhibitionVO> page(Integer pageNum, Integer pageSize, String name, Long museumId, Integer status);
+
+    /**
+     * 分页查询已发布展览(前台)
+     */
+    IPage<ExhibitionVO> pagePublished(Integer pageNum, Integer pageSize, String name, Long museumId);
+
+    /**
+     * 根据ID查询展览详情
+     */
+    ExhibitionVO getById(Long id);
+
+    /**
+     * 创建展览
+     */
+    void create(ExhibitionDTO dto);
+
+    /**
+     * 更新展览
+     */
+    void update(ExhibitionDTO dto);
+
+    /**
+     * 删除展览
+     */
+    void delete(Long id);
+
+    /**
+     * 发布展览
+     */
+    void publish(Long id);
+
+    /**
+     * 获取展览艺术品列表
+     */
+    List<ArtworkVO> getArtworks(Long exhibitionId);
+
+    /**
+     * 添加艺术品到展览
+     */
+    void addArtwork(Long exhibitionId, Long artworkId);
+
+    /**
+     * 从展览移除艺术品
+     */
+    void removeArtwork(Long exhibitionId, Long artworkId);
+}
