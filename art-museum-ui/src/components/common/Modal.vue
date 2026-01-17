@@ -29,7 +29,10 @@
           </div>
 
           <!-- 内容区域 -->
-          <div class="overflow-y-auto max-h-[calc(90vh-80px)] px-6 sm:px-8 py-6 sm:py-8">
+          <div 
+            class="overflow-y-auto px-6 sm:px-8 py-6 sm:py-8"
+            :class="$slots.footer ? 'max-h-[calc(90vh-180px)]' : 'max-h-[calc(90vh-100px)]'"
+          >
             <slot></slot>
           </div>
 

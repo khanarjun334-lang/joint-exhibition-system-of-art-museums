@@ -48,7 +48,7 @@
             class="font-semibold"
             :class="getQuotaColorClass(slot)"
           >
-            {{ slot.available ? `${slot.remainingQuota}/${slot.maxCapacity}` : '已满' }}
+            {{ slot.available ? `${getAvailableCount(slot)}/${slot.maxCapacity || 0}` : '已满' }}
           </span>
         </div>
 
@@ -125,6 +125,13 @@ const fetchSlots = async () => {
   }
 }
 
+// 计算可用名额
+const getAvailableCount = (slot) => {
+  const maxCapacity = slot.maxCapacity || 0
+  const currentCount = slot.currentCount || 0
+  return Math.max(0, maxCapacity - currentCount)
+}
+
 // 选择时段
 const handleSelectSlot = (slot) => {
   if (!slot.available) return
@@ -155,7 +162,9 @@ const getQuotaColorClass = (slot) => {
     return 'text-gray-400'
   }
   
-  const percentage = (slot.remainingQuota / slot.maxCapacity) * 100
+  const availableCount = getAvailableCount(slot)
+  const maxCapacity = slot.maxCapacity || 1
+  const percentage = (availableCount / maxCapacity) * 100
   
   if (percentage <= 20) {
     return 'text-red-600'

@@ -53,6 +53,20 @@
         <el-form-item label="简介" prop="description">
           <el-input v-model="form.description" type="textarea" :rows="3" />
         </el-form-item>
+        <el-form-item label="封面图片">
+          <div class="image-upload-wrapper">
+            <el-input v-model="form.coverImage" placeholder="图片URL" style="flex:1" />
+            <el-upload
+              :action="uploadUrl"
+              :headers="uploadHeaders"
+              :show-file-list="false"
+              :on-success="(res) => form.coverImage = res.data"
+              accept="image/*">
+              <el-button type="primary">上传图片</el-button>
+            </el-upload>
+          </div>
+          <img v-if="form.coverImage" :src="form.coverImage" style="width:100%;max-height:200px;object-fit:cover;margin-top:8px;border-radius:4px" />
+        </el-form-item>
         <el-form-item label="地址" prop="address">
           <el-input v-model="form.address" />
         </el-form-item>
@@ -60,7 +74,25 @@
           <el-input v-model="form.phone" />
         </el-form-item>
         <el-form-item label="开放时间" prop="openTime">
-          <el-input v-model="form.openTime" placeholder="如: 9:00-17:00" />
+          <el-input v-model="form.openTime" placeholder="如: 9:00-17:00（简要描述）" />
+        </el-form-item>
+        <el-form-item label="工作日时间">
+          <el-input v-model="form.weekdayOpenTime" placeholder="如: 09:00-17:00" />
+        </el-form-item>
+        <el-form-item label="周末时间">
+          <el-input v-model="form.weekendOpenTime" placeholder="如: 09:00-18:00" />
+        </el-form-item>
+        <el-form-item label="休息日">
+          <el-input v-model="form.closedDays" placeholder="如: 周一" />
+        </el-form-item>
+        <el-form-item label="交通指南">
+          <el-input v-model="form.transportation" type="textarea" :rows="4" placeholder="地铁、公交等交通信息" />
+        </el-form-item>
+        <el-form-item label="停车信息">
+          <el-input v-model="form.parkingInfo" type="textarea" :rows="2" placeholder="停车场位置、收费等信息" />
+        </el-form-item>
+        <el-form-item label="设施服务">
+          <el-input v-model="form.facilities" type="textarea" :rows="3" placeholder="如: 停车场,咖啡厅,母婴室（逗号分隔）" />
         </el-form-item>
         <el-form-item label="状态" prop="status">
           <el-radio-group v-model="form.status">
@@ -134,8 +166,9 @@
 </template>
 
 <script setup>
-import { ref, reactive, onMounted } from 'vue'
+import { ref, reactive, onMounted, computed } from 'vue'
 import { getMuseumList, createMuseum, updateMuseum, deleteMuseum, getMuseumHalls, createMuseumHall, updateMuseumHall, deleteMuseumHall } from '@/api/museum'
+import { getToken } from '@/utils/auth'
 import { ElMessage, ElMessageBox } from 'element-plus'
 
 const loading = ref(false)
@@ -145,8 +178,26 @@ const dialogVisible = ref(false)
 const dialogTitle = ref('')
 const formRef = ref()
 
+const uploadUrl = '/api/files/upload'
+const uploadHeaders = computed(() => ({ Authorization: `Bearer ${getToken()}` }))
+
 const queryParams = reactive({ pageNum: 1, pageSize: 10, name: '' })
-const form = reactive({ id: null, name: '', description: '', coverImage: '', address: '', phone: '', openTime: '', status: 1 })
+const form = reactive({ 
+  id: null, 
+  name: '', 
+  description: '', 
+  coverImage: '', 
+  address: '', 
+  phone: '', 
+  openTime: '', 
+  weekdayOpenTime: '',
+  weekendOpenTime: '',
+  closedDays: '',
+  transportation: '',
+  parkingInfo: '',
+  facilities: '',
+  status: 1 
+})
 const rules = { name: [{ required: true, message: '请输入名称', trigger: 'blur' }] }
 
 // 展厅管理
@@ -181,7 +232,22 @@ function resetQuery() {
 
 function handleAdd() {
   dialogTitle.value = '新增美术馆'
-  Object.assign(form, { id: null, name: '', description: '', coverImage: '', address: '', phone: '', openTime: '', status: 1 })
+  Object.assign(form, { 
+    id: null, 
+    name: '', 
+    description: '', 
+    coverImage: '', 
+    address: '', 
+    phone: '', 
+    openTime: '', 
+    weekdayOpenTime: '',
+    weekendOpenTime: '',
+    closedDays: '',
+    transportation: '',
+    parkingInfo: '',
+    facilities: '',
+    status: 1 
+  })
   dialogVisible.value = true
 }
 
@@ -264,4 +330,5 @@ async function handleDeleteHall(row) {
 <style scoped>
 .card-header { display: flex; justify-content: space-between; align-items: center; }
 .hall-header { margin-bottom: 16px; }
+.image-upload-wrapper { display: flex; gap: 8px; width: 100%; }
 </style>
