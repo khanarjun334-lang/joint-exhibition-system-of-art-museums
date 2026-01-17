@@ -41,6 +41,7 @@
                   </span>
                 </div>
                 <p class="text-sm text-gray-600">预约编号：{{ reservation.id }}</p>
+                <p v-if="reservation.museumName" class="text-sm text-gray-600">美术馆：{{ reservation.museumName }}</p>
               </div>
             </div>
 

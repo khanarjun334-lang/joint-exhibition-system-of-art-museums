@@ -40,9 +40,10 @@ public class ReservationController {
             @RequestParam(defaultValue = "1") Integer pageNum,
             @RequestParam(defaultValue = "10") Integer pageSize,
             @RequestParam(required = false) Long exhibitionId,
-            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate visitDate,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate,
             @RequestParam(required = false) Integer status) {
-        IPage<ReservationVO> page = reservationService.page(pageNum, pageSize, exhibitionId, visitDate, status);
+        IPage<ReservationVO> page = reservationService.page(pageNum, pageSize, exhibitionId, startDate, endDate, status);
         return Result.success(page);
     }
 

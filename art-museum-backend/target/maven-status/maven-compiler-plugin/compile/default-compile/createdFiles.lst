@@ -106,6 +106,7 @@ com\artmuseum\common\interceptor\AuthInterceptor.class
 com\artmuseum\controller\ReservationController.class
 com\artmuseum\entity\Artist.class
 com\artmuseum\config\AdminInitializer.class
+com\artmuseum\controller\AdminReservationController.class
 com\artmuseum\service\ReservationService.class
 com\artmuseum\entity\Reservation.class
 com\artmuseum\mapper\JointExhibitionMapper.class
@@ -150,6 +151,7 @@ com\artmuseum\vo\UserVO.class
 com\artmuseum\dto\CategoryDTO.class
 com\artmuseum\service\impl\ArtworkServiceImpl.class
 com\artmuseum\service\CategoryService.class
+com\artmuseum\vo\ReservationTimeSlotVO.class
 com\artmuseum\common\utils\UserContext.class
 com\artmuseum\mapper\CategoryMapper.class
 com\artmuseum\vo\ExhibitionVO.class

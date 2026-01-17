@@ -3,7 +3,7 @@ package com.artmuseum.controller;
 import com.artmuseum.common.result.Result;
 import com.artmuseum.dto.TimeSlotDTO;
 import com.artmuseum.service.TimeSlotService;
-import com.artmuseum.vo.TimeSlotVO;
+import com.artmuseum.vo.ReservationTimeSlotVO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.*;
@@ -19,16 +19,16 @@ public class TimeSlotController {
     private TimeSlotService timeSlotService;
 
     @GetMapping("/exhibitions/{exhibitionId}/time-slots")
-    public Result<List<TimeSlotVO>> getByExhibition(@PathVariable Long exhibitionId) {
-        List<TimeSlotVO> list = timeSlotService.getByExhibition(exhibitionId);
+    public Result<List<ReservationTimeSlotVO>> getByExhibition(@PathVariable Long exhibitionId) {
+        List<ReservationTimeSlotVO> list = timeSlotService.getByExhibition(exhibitionId);
         return Result.success(list);
     }
 
     @GetMapping("/exhibitions/{exhibitionId}/time-slots/{date}")
-    public Result<List<TimeSlotVO>> getByExhibitionAndDate(
+    public Result<List<ReservationTimeSlotVO>> getByExhibitionAndDate(
             @PathVariable Long exhibitionId,
             @PathVariable @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
-        List<TimeSlotVO> list = timeSlotService.getByExhibitionAndDate(exhibitionId, date);
+        List<ReservationTimeSlotVO> list = timeSlotService.getByExhibitionAndDate(exhibitionId, date);
         return Result.success(list);
     }
 

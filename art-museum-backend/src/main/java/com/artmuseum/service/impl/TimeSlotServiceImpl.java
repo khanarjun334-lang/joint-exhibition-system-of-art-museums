@@ -5,7 +5,7 @@ import com.artmuseum.dto.TimeSlotDTO;
 import com.artmuseum.entity.ReservationTimeSlot;
 import com.artmuseum.mapper.ReservationTimeSlotMapper;
 import com.artmuseum.service.TimeSlotService;
-import com.artmuseum.vo.TimeSlotVO;
+import com.artmuseum.vo.ReservationTimeSlotVO;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,7 +22,7 @@ public class TimeSlotServiceImpl implements TimeSlotService {
     private ReservationTimeSlotMapper timeSlotMapper;
 
     @Override
-    public List<TimeSlotVO> getByExhibition(Long exhibitionId) {
+    public List<ReservationTimeSlotVO> getByExhibition(Long exhibitionId) {
         List<ReservationTimeSlot> slots = timeSlotMapper.selectList(
             new LambdaQueryWrapper<ReservationTimeSlot>()
                 .eq(ReservationTimeSlot::getExhibitionId, exhibitionId)
@@ -33,7 +33,7 @@ public class TimeSlotServiceImpl implements TimeSlotService {
     }
 
     @Override
-    public List<TimeSlotVO> getByExhibitionAndDate(Long exhibitionId, LocalDate date) {
+    public List<ReservationTimeSlotVO> getByExhibitionAndDate(Long exhibitionId, LocalDate date) {
         List<ReservationTimeSlot> slots = timeSlotMapper.selectList(
             new LambdaQueryWrapper<ReservationTimeSlot>()
                 .eq(ReservationTimeSlot::getExhibitionId, exhibitionId)
@@ -93,8 +93,8 @@ public class TimeSlotServiceImpl implements TimeSlotService {
         }
     }
 
-    private TimeSlotVO toVO(ReservationTimeSlot slot) {
-        TimeSlotVO vo = new TimeSlotVO();
+    private ReservationTimeSlotVO toVO(ReservationTimeSlot slot) {
+        ReservationTimeSlotVO vo = new ReservationTimeSlotVO();
         BeanUtils.copyProperties(slot, vo);
         vo.setRemainingQuota(slot.getTotalQuota() - slot.getUsedQuota());
         vo.setStatusText(slot.getStatus() == 1 ? "开放" : "关闭");

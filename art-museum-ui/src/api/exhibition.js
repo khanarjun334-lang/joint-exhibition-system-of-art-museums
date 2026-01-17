@@ -59,3 +59,10 @@ export function getExhibitions(params) {
 export function getExhibitionDetail(id) {
   return request.get(`/exhibitions/${id}`)
 }
+
+// 用户端API - 获取可用时段
+export function getAvailableTimeSlots(exhibitionId, visitDate) {
+  return request.get(`/exhibitions/${exhibitionId}/time-slots`, {
+    params: { visitDate }
+  })
+}

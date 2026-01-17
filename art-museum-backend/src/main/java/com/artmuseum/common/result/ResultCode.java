@@ -49,6 +49,8 @@ public enum ResultCode {
     RESERVATION_STATUS_ERROR(7004, "预约状态不允许此操作"),
     RESERVATION_TIME_SLOT_FULL(7005, "该时段名额已满"),
     RESERVATION_CLOSED_DAY(7006, "该日期为休息日，美术馆不开放"),
+    RESERVATION_EXHIBITION_NOT_AVAILABLE(7007, "展览当前不可预约"),
+    RESERVATION_DATE_OUT_OF_RANGE(7008, "参观日期不在展览展期内"),
 
     // 文件相关 8001-8099
     FILE_SIZE_EXCEED(8001, "文件大小超过限制"),

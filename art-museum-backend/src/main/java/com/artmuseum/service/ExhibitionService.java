@@ -3,6 +3,7 @@ package com.artmuseum.service;
 import com.artmuseum.dto.ExhibitionDTO;
 import com.artmuseum.vo.ArtworkVO;
 import com.artmuseum.vo.ExhibitionVO;
+import com.artmuseum.vo.TimeSlotVO;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import java.time.LocalDate;
 import java.util.List;
@@ -89,4 +90,12 @@ public interface ExhibitionService {
      * @return true-是休息日, false-不是休息日
      */
     boolean isClosedDay(Long id, LocalDate visitDate);
+
+    /**
+     * 获取可用时段列表
+     * @param exhibitionId 展览ID
+     * @param visitDate 参观日期
+     * @return 可用时段列表
+     */
+    List<TimeSlotVO> getAvailableTimeSlots(Long exhibitionId, LocalDate visitDate);
 }

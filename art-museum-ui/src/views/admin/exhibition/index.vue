@@ -33,13 +33,27 @@
     </el-card>
 
     <!-- 基本信息对话框 -->
-    <el-dialog v-model="dialogVisible" :title="dialogTitle" width="600px">
+    <el-dialog v-model="dialogVisible" :title="dialogTitle" width="700px">
       <el-form ref="formRef" :model="form" :rules="rules" label-width="100px">
         <el-form-item label="名称" prop="name"><el-input v-model="form.name" /></el-form-item>
         <el-form-item label="美术馆" prop="museumId">
           <el-select v-model="form.museumId" placeholder="请选择美术馆">
             <el-option v-for="m in museums" :key="m.id" :label="m.name" :value="m.id" />
           </el-select>
+        </el-form-item>
+        <el-form-item label="封面图片" prop="coverImage">
+          <div class="image-upload-wrapper">
+            <el-input v-model="form.coverImage" placeholder="图片URL" style="flex:1" />
+            <el-upload
+              :action="uploadUrl"
+              :headers="uploadHeaders"
+              :show-file-list="false"
+              :on-success="(res) => form.coverImage = res.data"
+              accept="image/*">
+              <el-button type="primary">上传图片</el-button>
+            </el-upload>
+          </div>
+          <img v-if="form.coverImage" :src="form.coverImage" style="width:100%;max-height:200px;object-fit:cover;margin-top:8px;border-radius:4px" />
         </el-form-item>
         <el-form-item label="日期范围">
           <el-date-picker v-model="form.startDate" type="date" placeholder="开始日期" value-format="YYYY-MM-DD" style="width: 45%" />
@@ -49,6 +63,24 @@
         <el-form-item label="每日限额"><el-input-number v-model="form.dailyLimit" :min="1" /></el-form-item>
         <el-form-item label="票价"><el-input-number v-model="form.ticketPrice" :min="0" :precision="2" /></el-form-item>
         <el-form-item label="描述"><el-input v-model="form.description" type="textarea" :rows="3" /></el-form-item>
+        <el-form-item label="每日开放时间">
+          <el-time-picker 
+            v-model="form.dailyOpenTime" 
+            is-range 
+            range-separator="-"
+            start-placeholder="开始时间"
+            end-placeholder="结束时间"
+            format="HH:mm"
+            value-format="HH:mm"
+            style="width: 100%"
+          />
+        </el-form-item>
+        <el-form-item label="休息日"><el-input v-model="form.closedDays" placeholder="例如: 周一" /></el-form-item>
+        <el-form-item label="策展人"><el-input v-model="form.curator" /></el-form-item>
+        <el-form-item label="策展人寄语"><el-input v-model="form.curatorNote" type="textarea" :rows="3" /></el-form-item>
+        <el-form-item label="参观须知"><el-input v-model="form.visitNotice" type="textarea" :rows="4" /></el-form-item>
+        <el-form-item label="展览主题"><el-input v-model="form.theme" /></el-form-item>
+        <el-form-item label="展览亮点"><el-input v-model="form.highlights" type="textarea" :rows="3" /></el-form-item>
       </el-form>
       <template #footer><el-button @click="dialogVisible = false">取消</el-button><el-button type="primary" @click="handleSubmit">确定</el-button></template>
     </el-dialog>
@@ -60,6 +92,7 @@
         <el-button type="primary" size="small" @click="showAddArtwork = true">添加艺术品</el-button>
       </div>
       <el-table :data="exhibitionArtworks" v-loading="artworkLoading" max-height="400">
+        <el-table-column prop="sort" label="排序" width="80" />
         <el-table-column prop="id" label="ID" width="80" />
         <el-table-column label="封面" width="80">
           <template #default="{ row }">
@@ -94,6 +127,7 @@ import { ref, reactive, onMounted, computed } from 'vue'
 import { getExhibitionList, createExhibition, updateExhibition, deleteExhibition, publishExhibition, getExhibitionArtworks, addArtworkToExhibition, removeArtworkFromExhibition, submitExhibitionForAudit, auditExhibition } from '@/api/exhibition'
 import { getAllMuseums } from '@/api/museum'
 import { getArtworkList } from '@/api/artwork'
+import { getToken } from '@/utils/auth'
 import { ElMessage, ElMessageBox } from 'element-plus'
 
 const loading = ref(false)
@@ -103,6 +137,9 @@ const dialogVisible = ref(false)
 const dialogTitle = ref('')
 const formRef = ref()
 const museums = ref([])
+
+const uploadUrl = '/api/files/upload'
+const uploadHeaders = computed(() => ({ Authorization: `Bearer ${getToken()}` }))
 
 const artworkDialogVisible = ref(false)
 const artworkLoading = ref(false)
@@ -118,8 +155,29 @@ const availableArtworks = computed(() => {
 })
 
 const queryParams = reactive({ pageNum: 1, pageSize: 10, name: '' })
-const form = reactive({ id: null, name: '', museumId: null, description: '', startDate: '', endDate: '', dailyLimit: 100, ticketPrice: 0 })
-const rules = { name: [{ required: true, message: '请输入名称', trigger: 'blur' }], museumId: [{ required: true, message: '请选择美术馆', trigger: 'change' }] }
+const form = reactive({ 
+  id: null, 
+  name: '', 
+  museumId: null, 
+  coverImage: '',
+  description: '', 
+  startDate: '', 
+  endDate: '', 
+  dailyLimit: 100, 
+  ticketPrice: 0, 
+  dailyOpenTime: '', 
+  closedDays: '', 
+  curator: '', 
+  curatorNote: '', 
+  visitNotice: '', 
+  theme: '', 
+  highlights: '' 
+})
+const rules = { 
+  name: [{ required: true, message: '请输入名称', trigger: 'blur' }], 
+  museumId: [{ required: true, message: '请选择美术馆', trigger: 'change' }],
+  coverImage: [{ required: true, message: '请上传封面图片', trigger: 'blur' }]
+}
 
 onMounted(async () => {
   loadData()
@@ -130,8 +188,42 @@ onMounted(async () => {
 
 async function loadData() { loading.value = true; try { const res = await getExhibitionList(queryParams); tableData.value = res.data.records; total.value = res.data.total } finally { loading.value = false } }
 function resetQuery() { queryParams.name = ''; queryParams.pageNum = 1; loadData() }
-function handleAdd() { dialogTitle.value = '新增展览'; Object.assign(form, { id: null, name: '', museumId: null, description: '', startDate: '', endDate: '', dailyLimit: 100, ticketPrice: 0 }); dialogVisible.value = true }
-function handleEdit(row) { dialogTitle.value = '编辑展览'; Object.assign(form, row); dialogVisible.value = true }
+function handleAdd() { 
+  dialogTitle.value = '新增展览'; 
+  Object.assign(form, { 
+    id: null, 
+    name: '', 
+    museumId: null, 
+    coverImage: '',
+    description: '', 
+    startDate: '', 
+    endDate: '', 
+    dailyLimit: 100, 
+    ticketPrice: 0, 
+    dailyOpenTime: '', 
+    closedDays: '', 
+    curator: '', 
+    curatorNote: '', 
+    visitNotice: '', 
+    theme: '', 
+    highlights: '' 
+  }); 
+  dialogVisible.value = true 
+}
+function handleEdit(row) { 
+  dialogTitle.value = '编辑展览'
+  Object.assign(form, row)
+  
+  // 处理时间范围格式转换：将 "HH:mm-HH:mm" 转换为数组 [startTime, endTime]
+  if (typeof form.dailyOpenTime === 'string' && form.dailyOpenTime.includes('-')) {
+    const times = form.dailyOpenTime.split('-')
+    if (times.length === 2) {
+      form.dailyOpenTime = times
+    }
+  }
+  
+  dialogVisible.value = true 
+}
 
 async function handleManageArtworks(row) {
   currentExhibition.value = row
@@ -163,7 +255,27 @@ async function handleRemoveArtwork(row) {
   await loadExhibitionArtworks()
 }
 
-async function handleSubmit() { await formRef.value.validate(); if (form.id) { await updateExhibition(form.id, form); ElMessage.success('更新成功') } else { await createExhibition(form); ElMessage.success('创建成功') }; dialogVisible.value = false; loadData() }
+async function handleSubmit() { 
+  await formRef.value.validate()
+  
+  // 处理时间范围格式转换
+  const submitData = { ...form }
+  if (Array.isArray(form.dailyOpenTime) && form.dailyOpenTime.length === 2) {
+    // el-time-picker 返回数组 [startTime, endTime]，需要转换为 "HH:mm-HH:mm" 格式
+    submitData.dailyOpenTime = `${form.dailyOpenTime[0]}-${form.dailyOpenTime[1]}`
+  }
+  
+  if (form.id) { 
+    await updateExhibition(form.id, submitData)
+    ElMessage.success('更新成功') 
+  } else { 
+    await createExhibition(submitData)
+    ElMessage.success('创建成功') 
+  }
+  
+  dialogVisible.value = false
+  loadData() 
+}
 async function handleDelete(row) { await ElMessageBox.confirm('确定删除该展览吗？', '提示', { type: 'warning' }); await deleteExhibition(row.id); ElMessage.success('删除成功'); loadData() }
 async function handlePublish(row) { await ElMessageBox.confirm('确定发布该展览吗？', '提示', { type: 'warning' }); await publishExhibition(row.id); ElMessage.success('发布成功'); loadData() }
 
@@ -197,4 +309,5 @@ async function handleAudit(row, approved) {
 .card-header { display: flex; justify-content: space-between; align-items: center; }
 .artwork-manage-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
 .add-artwork-section { margin-top: 16px; padding: 16px; background: #f5f7fa; border-radius: 8px; }
+.image-upload-wrapper { display: flex; gap: 8px; width: 100%; }
 </style>

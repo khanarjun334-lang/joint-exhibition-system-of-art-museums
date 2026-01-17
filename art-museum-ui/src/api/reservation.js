@@ -31,3 +31,12 @@ export function getAvailableSlots(params) {
 export function getReservationById(id) {
   return request.get(`/reservations/${id}`)
 }
+
+// Admin endpoints
+export function adminCancelReservation(id) {
+  return request.put(`/admin/reservations/${id}/cancel`)
+}
+
+export function adminCheckinReservation(id) {
+  return request.put(`/admin/reservations/${id}/checkin`)
+}

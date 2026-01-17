@@ -67,6 +67,11 @@ public class ArtworkVO {
      */
     private java.util.List<ArtworkVO> relatedArtworks;
 
+    /**
+     * 展览中的排序顺序 (仅在展览艺术品列表中使用)
+     */
+    private Integer sort;
+
     private Integer status;
 
     private LocalDateTime createTime;

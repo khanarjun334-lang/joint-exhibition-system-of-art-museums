@@ -1,21 +1,35 @@
 package com.artmuseum.vo;
 
 import lombok.Data;
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.LocalTime;
 
+/**
+ * 时段VO
+ * 用于展示可预约的时段信息，包含容量和可用性
+ */
 @Data
 public class TimeSlotVO {
-    private Long id;
-    private Long exhibitionId;
-    private LocalDate slotDate;
-    private LocalTime startTime;
-    private LocalTime endTime;
-    private Integer totalQuota;
-    private Integer usedQuota;
-    private Integer remainingQuota;
-    private Integer status;
-    private String statusText;
-    private LocalDateTime createTime;
+    /**
+     * 时段标识 (e.g., "09:00-10:00")
+     */
+    private String timeSlot;
+    
+    /**
+     * 总容量
+     */
+    private Integer totalCapacity;
+    
+    /**
+     * 已预约数量
+     */
+    private Integer bookedCount;
+    
+    /**
+     * 剩余容量
+     */
+    private Integer availableCount;
+    
+    /**
+     * 是否可预约
+     */
+    private Boolean available;
 }

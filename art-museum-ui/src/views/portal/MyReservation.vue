@@ -19,6 +19,11 @@
             </a-table-column>
             <a-table-column title="美术馆" data-index="museumName" />
             <a-table-column title="参观日期" data-index="visitDate" />
+            <a-table-column title="参观时段" data-index="visitTime">
+              <template #cell="{ record }">
+                {{ record.visitTime || '全天' }}
+              </template>
+            </a-table-column>
             <a-table-column title="参观人" data-index="visitorName" />
             <a-table-column title="人数" data-index="visitorCount" :width="80" />
             <a-table-column title="状态" :width="100">

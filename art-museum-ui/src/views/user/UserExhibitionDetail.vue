@@ -81,15 +81,6 @@
                     </div>
                   </div>
                 </div>
-
-                <!-- 开放时间 -->
-                <div class="flex items-start">
-                  <Clock class="w-5 h-5 text-museum-gold mr-4 mt-0.5 flex-shrink-0" />
-                  <div>
-                    <span class="block font-bold text-gray-900 uppercase tracking-wide text-xs">开放时间</span>
-                    <span class="text-gray-600 whitespace-pre-line">每日 10:00 — 18:00\n周五延长至 21:00</span>
-                  </div>
-                </div>
               </div>
               
               <!-- 购票按钮 -->
@@ -134,29 +125,33 @@
             </section>
 
             <!-- 精选展品 -->
-            <section v-if="currentArtworks.length > 0">
+            <section v-if="currentArtworks && currentArtworks.length > 0">
               <h2 class="font-sans font-bold text-sm uppercase tracking-widest text-museum-gold mb-8">精选展品</h2>
               <div class="space-y-12">
                 <div 
-                  v-for="artwork in currentArtworks" 
+                  v-for="(artwork, index) in currentArtworks" 
                   :key="artwork.id" 
-                  class="flex flex-col md:flex-row gap-8 items-start group"
+                  class="flex flex-col md:flex-row gap-8 items-start group pb-12 border-b border-gray-200"
+                  :class="{ 'border-b-0': index === currentArtworks.length - 1 }"
                 >
                   <!-- 展品图片 -->
                   <div class="w-full md:w-1/2 overflow-hidden bg-gray-100">
                     <img 
-                      :src="artwork.imageUrl || '/placeholder-artwork.jpg'" 
-                      :alt="artwork.title" 
+                      :src="artwork.coverImage || '/placeholder-artwork.jpg'" 
+                      :alt="artwork.name" 
                       class="w-full h-auto object-cover transform group-hover:scale-105 transition-transform duration-700"
                     />
                   </div>
                   
                   <!-- 展品信息 -->
                   <div class="w-full md:w-1/2 pt-2">
-                    <h3 class="font-serif text-2xl font-bold text-museum-900 mb-1">{{ artwork.title }}</h3>
-                    <p class="font-sans text-sm text-gray-500 mb-4 italic">{{ artwork.artist }}, {{ artwork.year }}</p>
-                    <p class="text-sm font-sans font-bold text-gray-400 mb-4 uppercase tracking-wider text-[10px]">{{ artwork.medium }}</p>
-                    <p class="text-gray-600 leading-relaxed">{{ artwork.description }}</p>
+                    <h3 class="font-serif text-2xl font-bold text-museum-900 mb-1">{{ artwork.name }}</h3>
+                    <p class="font-sans text-sm text-gray-500 mb-4 italic">
+                      {{ artwork.author || '佚名' }}, 
+                      {{ artwork.era || (artwork.creationYear ? artwork.creationYear + '年' : '未知年代') }}
+                    </p>
+                    <p class="text-sm font-sans font-bold text-gray-400 mb-4 uppercase tracking-wider text-[10px]">{{ artwork.categoryName || '未分类' }}</p>
+                    <p class="text-gray-600 leading-relaxed">{{ artwork.description || '暂无描述' }}</p>
                   </div>
                 </div>
               </div>

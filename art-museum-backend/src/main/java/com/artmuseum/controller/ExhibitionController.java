@@ -5,6 +5,7 @@ import com.artmuseum.dto.ExhibitionDTO;
 import com.artmuseum.service.ExhibitionService;
 import com.artmuseum.vo.ArtworkVO;
 import com.artmuseum.vo.ExhibitionVO;
+import com.artmuseum.vo.TimeSlotVO;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
@@ -160,5 +161,17 @@ public class ExhibitionController {
         LocalDate date = LocalDate.parse(visitDate);
         boolean isClosed = exhibitionService.isClosedDay(id, date);
         return Result.success(isClosed);
+    }
+
+    /**
+     * 获取展览可用时段
+     */
+    @GetMapping("/{id}/time-slots")
+    public Result<List<TimeSlotVO>> getAvailableTimeSlots(
+            @PathVariable Long id,
+            @RequestParam String visitDate) {
+        LocalDate date = LocalDate.parse(visitDate);
+        List<TimeSlotVO> timeSlots = exhibitionService.getAvailableTimeSlots(id, date);
+        return Result.success(timeSlots);
     }
 }

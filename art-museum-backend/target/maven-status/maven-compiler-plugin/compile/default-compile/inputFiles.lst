@@ -55,6 +55,7 @@ E:\javaProject\joint-exhibition-system-of-art-museums\art-museum-backend\src\mai
 E:\javaProject\joint-exhibition-system-of-art-museums\art-museum-backend\src\main\java\com\artmuseum\service\impl\NotificationServiceImpl.java
 E:\javaProject\joint-exhibition-system-of-art-museums\art-museum-backend\src\main\java\com\artmuseum\service\FileService.java
 E:\javaProject\joint-exhibition-system-of-art-museums\art-museum-backend\src\main\java\com\artmuseum\vo\OperationLogVO.java
+E:\javaProject\joint-exhibition-system-of-art-museums\art-museum-backend\src\main\java\com\artmuseum\vo\ReservationTimeSlotVO.java
 E:\javaProject\joint-exhibition-system-of-art-museums\art-museum-backend\src\main\java\com\artmuseum\mapper\PageTemplateMapper.java
 E:\javaProject\joint-exhibition-system-of-art-museums\art-museum-backend\src\main\java\com\artmuseum\mapper\BannerMapper.java
 E:\javaProject\joint-exhibition-system-of-art-museums\art-museum-backend\src\main\java\com\artmuseum\entity\PageTemplate.java
@@ -66,6 +67,7 @@ E:\javaProject\joint-exhibition-system-of-art-museums\art-museum-backend\src\mai
 E:\javaProject\joint-exhibition-system-of-art-museums\art-museum-backend\src\main\java\com\artmuseum\service\impl\JointExhibitionServiceImpl.java
 E:\javaProject\joint-exhibition-system-of-art-museums\art-museum-backend\src\main\java\com\artmuseum\mapper\ExhibitionMapper.java
 E:\javaProject\joint-exhibition-system-of-art-museums\art-museum-backend\src\main\java\com\artmuseum\service\OperationLogService.java
+E:\javaProject\joint-exhibition-system-of-art-museums\art-museum-backend\src\main\java\com\artmuseum\controller\AdminReservationController.java
 E:\javaProject\joint-exhibition-system-of-art-museums\art-museum-backend\src\main\java\com\artmuseum\dto\TimeSlotDTO.java
 E:\javaProject\joint-exhibition-system-of-art-museums\art-museum-backend\src\main\java\com\artmuseum\controller\ReservationController.java
 E:\javaProject\joint-exhibition-system-of-art-museums\art-museum-backend\src\main\java\com\artmuseum\service\impl\MuseumHallServiceImpl.java

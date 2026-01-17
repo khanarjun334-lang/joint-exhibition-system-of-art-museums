@@ -5,15 +5,19 @@ import com.artmuseum.common.result.ResultCode;
 import com.artmuseum.dto.ExhibitionDTO;
 import com.artmuseum.entity.ArtMuseum;
 import com.artmuseum.entity.Artwork;
+import com.artmuseum.entity.Category;
 import com.artmuseum.entity.Exhibition;
 import com.artmuseum.entity.ExhibitionArtwork;
 import com.artmuseum.mapper.ArtMuseumMapper;
 import com.artmuseum.mapper.ArtworkMapper;
+import com.artmuseum.mapper.CategoryMapper;
 import com.artmuseum.mapper.ExhibitionArtworkMapper;
 import com.artmuseum.mapper.ExhibitionMapper;
+import com.artmuseum.mapper.ReservationMapper;
 import com.artmuseum.service.ExhibitionService;
 import com.artmuseum.vo.ArtworkVO;
 import com.artmuseum.vo.ExhibitionVO;
+import com.artmuseum.vo.TimeSlotVO;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -24,8 +28,11 @@ import org.springframework.util.StringUtils;
 
 import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
@@ -45,6 +52,12 @@ public class ExhibitionServiceImpl implements ExhibitionService {
 
     @Autowired
     private ArtworkMapper artworkMapper;
+
+    @Autowired
+    private CategoryMapper categoryMapper;
+
+    @Autowired
+    private ReservationMapper reservationMapper;
 
     @Override
     public IPage<ExhibitionVO> page(Integer pageNum, Integer pageSize, String name, Long museumId, Integer status) {
@@ -153,7 +166,24 @@ public class ExhibitionServiceImpl implements ExhibitionService {
             .map(ExhibitionArtwork::getArtworkId)
             .collect(Collectors.toList());
         List<Artwork> artworks = artworkMapper.selectBatchIds(artworkIds);
-        return artworks.stream().map(this::toArtworkVO).collect(Collectors.toList());
+        
+        // Create a map for quick lookup and preserve sort order
+        Map<Long, Artwork> artworkMap = artworks.stream()
+            .collect(Collectors.toMap(Artwork::getId, artwork -> artwork));
+        
+        // Build result list in the correct sort order with sort field included
+        return relations.stream()
+            .map(relation -> {
+                Artwork artwork = artworkMap.get(relation.getArtworkId());
+                if (artwork != null) {
+                    ArtworkVO vo = toArtworkVO(artwork);
+                    vo.setSort(relation.getSort());
+                    return vo;
+                }
+                return null;
+            })
+            .filter(vo -> vo != null)
+            .collect(Collectors.toList());
     }
 
     @Override
@@ -211,6 +241,20 @@ public class ExhibitionServiceImpl implements ExhibitionService {
     private ArtworkVO toArtworkVO(Artwork artwork) {
         ArtworkVO vo = new ArtworkVO();
         BeanUtils.copyProperties(artwork, vo);
+        // 获取分类名称
+        if (artwork.getCategoryId() != null) {
+            Category category = categoryMapper.selectById(artwork.getCategoryId());
+            if (category != null) {
+                vo.setCategoryName(category.getName());
+            }
+        }
+        // 获取美术馆名称
+        if (artwork.getMuseumId() != null) {
+            ArtMuseum museum = artMuseumMapper.selectById(artwork.getMuseumId());
+            if (museum != null) {
+                vo.setMuseumName(museum.getName());
+            }
+        }
         return vo;
     }
 
@@ -319,5 +363,87 @@ public class ExhibitionServiceImpl implements ExhibitionService {
             default:
                 return false;
         }
+    }
+
+    @Override
+    public List<TimeSlotVO> getAvailableTimeSlots(Long exhibitionId, LocalDate visitDate) {
+        // 1. 获取展览信息并验证
+        Exhibition exhibition = exhibitionMapper.selectById(exhibitionId);
+        if (exhibition == null) {
+            throw new BusinessException(ResultCode.EXHIBITION_NOT_FOUND);
+        }
+
+        // 2. 检查是否为休息日
+        if (isClosedDay(exhibitionId, visitDate)) {
+            return new ArrayList<>(); // 休息日返回空列表
+        }
+
+        // 3. 解析开放时间
+        if (!StringUtils.hasText(exhibition.getDailyOpenTime())) {
+            return new ArrayList<>(); // 未设置开放时间，返回空列表
+        }
+
+        String[] timeParts = exhibition.getDailyOpenTime().split("-");
+        if (timeParts.length != 2) {
+            // 格式不正确，记录日志并返回空列表
+            return new ArrayList<>();
+        }
+
+        LocalTime startTime;
+        LocalTime endTime;
+        try {
+            startTime = LocalTime.parse(timeParts[0].trim());
+            endTime = LocalTime.parse(timeParts[1].trim());
+        } catch (Exception e) {
+            // 解析失败，返回空列表
+            return new ArrayList<>();
+        }
+
+        // 4. 生成时段列表（按小时）
+        List<TimeSlotVO> timeSlots = new ArrayList<>();
+        LocalTime currentSlotStart = startTime;
+        
+        while (currentSlotStart.isBefore(endTime)) {
+            LocalTime currentSlotEnd = currentSlotStart.plusHours(1);
+            if (currentSlotEnd.isAfter(endTime)) {
+                currentSlotEnd = endTime;
+            }
+
+            String timeSlot = String.format("%02d:%02d-%02d:%02d",
+                    currentSlotStart.getHour(), currentSlotStart.getMinute(),
+                    currentSlotEnd.getHour(), currentSlotEnd.getMinute());
+
+            // 5. 查询该时段的预约数量
+            int bookedCount = reservationMapper.countReservedByDateAndTime(
+                    exhibitionId, visitDate, timeSlot);
+
+            // 6. 计算剩余容量
+            Integer dailyLimit = exhibition.getDailyLimit() != null ? exhibition.getDailyLimit() : 0;
+            int availableCount = Math.max(0, dailyLimit - bookedCount);
+            boolean available = availableCount > 0;
+
+            // 7. 如果是今天，过滤掉已过去的时段
+            if (visitDate.equals(LocalDate.now())) {
+                LocalTime now = LocalTime.now();
+                if (currentSlotStart.isBefore(now) || currentSlotStart.equals(now)) {
+                    available = false; // 已过去的时段不可预约
+                }
+            }
+
+            // 8. 创建TimeSlotVO
+            TimeSlotVO slotVO = new TimeSlotVO();
+            slotVO.setTimeSlot(timeSlot);
+            slotVO.setTotalCapacity(dailyLimit);
+            slotVO.setBookedCount(bookedCount);
+            slotVO.setAvailableCount(availableCount);
+            slotVO.setAvailable(available);
+
+            timeSlots.add(slotVO);
+
+            // 移动到下一个时段
+            currentSlotStart = currentSlotEnd;
+        }
+
+        return timeSlots;
     }
 }

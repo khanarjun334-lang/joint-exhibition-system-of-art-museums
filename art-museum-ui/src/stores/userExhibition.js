@@ -72,8 +72,11 @@ export const useUserExhibitionStore = defineStore('userExhibition', {
       this.loading = true
       this.error = null
       try {
+        console.log('Fetching artworks for exhibition:', exhibitionId)
         const response = await getExhibitionArtworks(exhibitionId)
+        console.log('Artworks API response:', response)
         this.currentArtworks = response.data || []
+        console.log('Current artworks set to:', this.currentArtworks)
       } catch (error) {
         this.error = error.message || '获取艺术作品列表失败'
         console.error('获取艺术作品列表失败:', error)

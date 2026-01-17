@@ -42,6 +42,58 @@
             <p class="description">{{ detail.description }}</p>
           </a-card>
 
+          <!-- 开放时间 -->
+          <a-card class="content-card">
+            <template #title>
+              <icon-clock-circle /> 开放时间
+            </template>
+            <div class="info-section">
+              <div class="info-row">
+                <span class="info-label">开放时间：</span>
+                <span class="info-value">{{ detail.dailyOpenTime || '未设置' }}</span>
+              </div>
+              <div class="info-row">
+                <span class="info-label">休息日：</span>
+                <span class="info-value">{{ detail.closedDays || '全周开放' }}</span>
+              </div>
+            </div>
+          </a-card>
+
+          <!-- 策展人 -->
+          <a-card class="content-card" v-if="detail.curator">
+            <template #title>
+              <icon-user /> 策展人
+            </template>
+            <div class="info-section">
+              <div class="curator-name">{{ detail.curator }}</div>
+              <p class="curator-note" v-if="detail.curatorNote">{{ detail.curatorNote }}</p>
+            </div>
+          </a-card>
+
+          <!-- 展览主题 -->
+          <a-card class="content-card" v-if="detail.theme">
+            <template #title>
+              <icon-tags /> 展览主题
+            </template>
+            <p class="description">{{ detail.theme }}</p>
+          </a-card>
+
+          <!-- 展览亮点 -->
+          <a-card class="content-card" v-if="detail.highlights">
+            <template #title>
+              <icon-star /> 展览亮点
+            </template>
+            <p class="description">{{ detail.highlights }}</p>
+          </a-card>
+
+          <!-- 参观须知 -->
+          <a-card class="content-card" v-if="detail.visitNotice">
+            <template #title>
+              <icon-info-circle /> 参观须知
+            </template>
+            <p class="description">{{ detail.visitNotice }}</p>
+          </a-card>
+
           <!-- 展出艺术品 -->
           <a-card class="content-card" v-if="detail.artworks?.length">
             <template #title>
@@ -79,6 +131,23 @@
                     :disabled-date="disabledDate"
                   />
                 </a-form-item>
+                <a-form-item field="visitTime" label="参观时段">
+                  <a-select 
+                    v-model="reserveForm.visitTime" 
+                    placeholder="请先选择日期"
+                    :loading="loadingSlots"
+                    :disabled="!reserveForm.visitDate || loadingSlots"
+                  >
+                    <a-option 
+                      v-for="slot in availableSlots" 
+                      :key="slot.timeSlot" 
+                      :value="slot.timeSlot"
+                      :disabled="!slot.available"
+                    >
+                      {{ slot.timeSlot }} (剩余 {{ slot.availableCount }} 个名额)
+                    </a-option>
+                  </a-select>
+                </a-form-item>
                 <a-form-item field="visitorName" label="参观人姓名">
                   <a-input v-model="reserveForm.visitorName" placeholder="请输入姓名" />
                 </a-form-item>
@@ -109,9 +178,9 @@
 </template>
 
 <script setup>
-import { ref, reactive, onMounted } from 'vue'
+import { ref, reactive, onMounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { getExhibitionById } from '@/api/exhibition'
+import { getExhibitionById, getAvailableTimeSlots } from '@/api/exhibition'
 import { createReservation } from '@/api/reservation'
 import { useUserStore } from '@/stores/user'
 import { Message } from '@arco-design/web-vue'
@@ -123,17 +192,21 @@ const userStore = useUserStore()
 const detail = ref(null)
 const formRef = ref()
 const submitting = ref(false)
+const availableSlots = ref([])
+const loadingSlots = ref(false)
 
 const reserveForm = reactive({ 
   exhibitionId: null, 
   visitDate: '', 
+  visitTime: '',
   visitorName: '', 
   visitorPhone: '', 
   visitorCount: 1 
 })
 
 const rules = { 
-  visitDate: [{ required: true, message: '请选择参观日期' }], 
+  visitDate: [{ required: true, message: '请选择参观日期' }],
+  visitTime: [{ required: true, message: '请选择参观时段' }],
   visitorName: [{ required: true, message: '请输入姓名' }], 
   visitorPhone: [{ required: true, message: '请输入电话' }], 
   visitorCount: [{ required: true, message: '请输入人数' }] 
@@ -143,6 +216,33 @@ onMounted(async () => {
   const res = await getExhibitionById(route.params.id)
   detail.value = res.data
   reserveForm.exhibitionId = res.data.id
+})
+
+// Watch for visitDate changes and fetch available time slots
+watch(() => reserveForm.visitDate, async (newDate) => {
+  if (newDate && reserveForm.exhibitionId) {
+    loadingSlots.value = true
+    availableSlots.value = []
+    reserveForm.visitTime = '' // Reset selected time slot
+    
+    try {
+      const formattedDate = dayjs(newDate).format('YYYY-MM-DD')
+      const res = await getAvailableTimeSlots(reserveForm.exhibitionId, formattedDate)
+      availableSlots.value = res.data || []
+      
+      if (availableSlots.value.length === 0) {
+        Message.warning('该日期没有可用时段')
+      }
+    } catch (error) {
+      Message.error('获取时段失败，请重试')
+      console.error('Failed to fetch time slots:', error)
+    } finally {
+      loadingSlots.value = false
+    }
+  } else {
+    availableSlots.value = []
+    reserveForm.visitTime = ''
+  }
 })
 
 function disabledDate(current) {
@@ -253,6 +353,43 @@ function getStatusColor(status) {
         line-height: 1.8;
         color: #4e5969;
         white-space: pre-wrap;
+      }
+
+      .info-section {
+        .info-row {
+          display: flex;
+          align-items: center;
+          margin-bottom: 12px;
+          font-size: 15px;
+
+          &:last-child {
+            margin-bottom: 0;
+          }
+
+          .info-label {
+            font-weight: 500;
+            color: #4e5969;
+            min-width: 80px;
+          }
+
+          .info-value {
+            color: #1d2129;
+          }
+        }
+
+        .curator-name {
+          font-size: 16px;
+          font-weight: 600;
+          color: #1d2129;
+          margin-bottom: 12px;
+        }
+
+        .curator-note {
+          line-height: 1.8;
+          color: #4e5969;
+          white-space: pre-wrap;
+          margin: 0;
+        }
       }
     }
 

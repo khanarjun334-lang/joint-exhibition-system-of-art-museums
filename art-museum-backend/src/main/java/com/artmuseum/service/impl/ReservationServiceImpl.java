@@ -58,14 +58,17 @@ public class ReservationServiceImpl implements ReservationService {
     );
 
     @Override
-    public IPage<ReservationVO> page(Integer pageNum, Integer pageSize, Long exhibitionId, LocalDate visitDate, Integer status) {
+    public IPage<ReservationVO> page(Integer pageNum, Integer pageSize, Long exhibitionId, LocalDate startDate, LocalDate endDate, Integer status) {
         Page<Reservation> page = new Page<>(pageNum, pageSize);
         LambdaQueryWrapper<Reservation> wrapper = new LambdaQueryWrapper<>();
         if (exhibitionId != null) {
             wrapper.eq(Reservation::getExhibitionId, exhibitionId);
         }
-        if (visitDate != null) {
-            wrapper.eq(Reservation::getVisitDate, visitDate);
+        if (startDate != null) {
+            wrapper.ge(Reservation::getVisitDate, startDate);
+        }
+        if (endDate != null) {
+            wrapper.le(Reservation::getVisitDate, endDate);
         }
         if (status != null) {
             wrapper.eq(Reservation::getStatus, status);
@@ -104,18 +107,35 @@ public class ReservationServiceImpl implements ReservationService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void create(ReservationDTO dto, Long userId) {
-        // 检查展览是否存在
+        // 1. 检查展览是否存在
         Exhibition exhibition = exhibitionMapper.selectById(dto.getExhibitionId());
         if (exhibition == null) {
             throw new BusinessException(ResultCode.EXHIBITION_NOT_FOUND);
         }
         
-        // 检查参观日期是否为休息日
+        // 2. 验证展览状态是否为已发布(2)或进行中(3)
+        // 状态: 0-草稿, 1-待审核, 2-已发布, 3-进行中, 4-已结束, 5-已拒绝
+        if (exhibition.getStatus() == null || (exhibition.getStatus() != 2 && exhibition.getStatus() != 3)) {
+            throw new BusinessException(ResultCode.RESERVATION_EXHIBITION_NOT_AVAILABLE);
+        }
+        
+        // 3. 验证参观日期是否在展览展期内
+        if (dto.getVisitDate() == null) {
+            throw new BusinessException(ResultCode.BAD_REQUEST);
+        }
+        if (exhibition.getStartDate() != null && dto.getVisitDate().isBefore(exhibition.getStartDate())) {
+            throw new BusinessException(ResultCode.RESERVATION_DATE_OUT_OF_RANGE);
+        }
+        if (exhibition.getEndDate() != null && dto.getVisitDate().isAfter(exhibition.getEndDate())) {
+            throw new BusinessException(ResultCode.RESERVATION_DATE_OUT_OF_RANGE);
+        }
+        
+        // 4. 检查参观日期是否为休息日
         if (exhibitionService.isClosedDay(dto.getExhibitionId(), dto.getVisitDate())) {
             throw new BusinessException(ResultCode.RESERVATION_CLOSED_DAY);
         }
         
-        // 检查是否已预约
+        // 5. 检查是否已预约
         Long existCount = reservationMapper.selectCount(
             new LambdaQueryWrapper<Reservation>()
                 .eq(Reservation::getUserId, userId)
@@ -130,6 +150,7 @@ public class ReservationServiceImpl implements ReservationService {
         // 获取展览每日限额
         int dailyLimit = exhibition.getDailyLimit() != null ? exhibition.getDailyLimit() : Integer.MAX_VALUE;
         
+        // 6. 验证选定的时段是否有可用容量
         // 如果提供了参观时段，检查时段名额（使用行锁）
         if (dto.getVisitTime() != null && !dto.getVisitTime().isEmpty()) {
             // 计算每个时段的限额（平均分配）
@@ -189,6 +210,44 @@ public class ReservationServiceImpl implements ReservationService {
         if (reservation == null) {
             throw new BusinessException(ResultCode.RESERVATION_NOT_FOUND);
         }
+        if (reservation.getStatus() != 1) {
+            throw new BusinessException(ResultCode.RESERVATION_STATUS_ERROR);
+        }
+        reservation.setStatus(2); // 已签到
+        reservationMapper.updateById(reservation);
+    }
+
+    /**
+     * 管理员取消预约
+     * 允许管理员取消任何预约，不需要验证用户身份
+     * 验证状态转换：只有"已预约"(1)状态的预约可以被取消
+     */
+    @Override
+    public void cancelReservation(Long id) {
+        Reservation reservation = reservationMapper.selectById(id);
+        if (reservation == null) {
+            throw new BusinessException(ResultCode.RESERVATION_NOT_FOUND);
+        }
+        // 验证状态转换：只有已预约状态(1)可以取消
+        if (reservation.getStatus() != 1) {
+            throw new BusinessException(ResultCode.RESERVATION_STATUS_ERROR);
+        }
+        reservation.setStatus(0); // 已取消
+        reservationMapper.updateById(reservation);
+    }
+
+    /**
+     * 管理员签到预约
+     * 允许管理员为预约签到，验证状态转换的有效性
+     * 验证状态转换：只有"已预约"(1)状态的预约可以签到
+     */
+    @Override
+    public void checkInReservation(Long id) {
+        Reservation reservation = reservationMapper.selectById(id);
+        if (reservation == null) {
+            throw new BusinessException(ResultCode.RESERVATION_NOT_FOUND);
+        }
+        // 验证状态转换：只有已预约状态(1)可以签到
         if (reservation.getStatus() != 1) {
             throw new BusinessException(ResultCode.RESERVATION_STATUS_ERROR);
         }
@@ -266,6 +325,15 @@ public class ReservationServiceImpl implements ReservationService {
         }
         
         return result;
+    }
+
+    @Override
+    public ReservationVO getById(Long id) {
+        Reservation reservation = reservationMapper.selectById(id);
+        if (reservation == null) {
+            throw new BusinessException(ResultCode.RESERVATION_NOT_FOUND);
+        }
+        return toVO(reservation);
     }
 
     private ReservationVO toVO(Reservation reservation) {
