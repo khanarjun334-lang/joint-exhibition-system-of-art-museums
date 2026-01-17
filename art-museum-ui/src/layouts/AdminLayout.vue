@@ -47,6 +47,14 @@
         </el-menu-item>
         <el-divider style="margin: 12px 16px; border-color: rgba(255,255,255,0.1);" />
         <div style="padding: 8px 20px; color: #86909c; font-size: 12px;">CMS内容管理</div>
+        <el-menu-item index="/admin/banner">
+          <el-icon><Picture /></el-icon>
+          <span>轮播图管理</span>
+        </el-menu-item>
+        <el-menu-item index="/admin/news">
+          <el-icon><Document /></el-icon>
+          <span>新闻管理</span>
+        </el-menu-item>
         <el-menu-item index="/admin/template">
           <el-icon><Files /></el-icon>
           <span>页面模板</span>
@@ -107,6 +115,8 @@ const pageTitles = {
   '/admin/joint-exhibition': '联合展览',
   '/admin/reservation': '预约管理',
   '/admin/log': '操作日志',
+  '/admin/banner': '轮播图管理',
+  '/admin/news': '新闻管理',
   '/admin/template': '页面模板',
   '/admin/artist': '艺术家管理',
   '/admin/artwork-content': '内容编辑'

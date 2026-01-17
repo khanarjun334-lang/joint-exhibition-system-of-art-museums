@@ -29,7 +29,7 @@ public class FileController {
      * 上传文件
      */
     @PostMapping("/upload")
-    public Result<Map<String, Object>> upload(@RequestParam("file") MultipartFile file) {
+    public Result<String> upload(@RequestParam("file") MultipartFile file) {
         String url = fileService.upload(file);
         
         // 保存文件记录
@@ -40,13 +40,11 @@ public class FileController {
         if (originalName != null && originalName.contains(".")) {
             fileType = originalName.substring(originalName.lastIndexOf(".") + 1);
         }
-        SysFile sysFile = sysFileService.saveRecord(originalName, fileName, filePath, url, 
+        sysFileService.saveRecord(originalName, fileName, filePath, url, 
                 file.getSize(), fileType, file.getContentType(), null);
         
-        Map<String, Object> result = new HashMap<>();
-        result.put("url", url);
-        result.put("id", sysFile.getId());
-        return Result.success(result);
+        // 直接返回URL字符串，前端期望 res.data 是字符串
+        return Result.success(url);
     }
 
     /**

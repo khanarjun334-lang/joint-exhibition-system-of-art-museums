@@ -45,6 +45,24 @@
           </h1>
         </div>
       </div>
+      
+      <!-- 图片轮播 -->
+      <div v-if="museum.imagesList && museum.imagesList.length > 0" class="mb-12">
+        <h2 class="text-2xl font-serif font-semibold text-museum-900 mb-6">美术馆图集</h2>
+        <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+          <div 
+            v-for="(image, index) in museum.imagesList" 
+            :key="index"
+            class="aspect-video rounded-sm overflow-hidden shadow-md hover:shadow-lg transition-shadow"
+          >
+            <img 
+              :src="image" 
+              :alt="`${museum.name} - 图片 ${index + 1}`"
+              class="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
+            />
+          </div>
+        </div>
+      </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-12">
         <!-- 左侧：详细信息 -->
@@ -71,12 +89,32 @@
               </div>
             </div>
           </div>
+          
+          <!-- 交通指南 -->
+          <TransportationGuide 
+            :address="museum.address"
+            :guide="museum.transportation"
+            :parking="museum.parkingInfo"
+          />
+          
+          <!-- 设施服务 -->
+          <MuseumFacilities 
+            v-if="museum.facilitiesList && museum.facilitiesList.length > 0"
+            :facilities-list="museum.facilitiesList"
+          />
         </div>
 
         <!-- 右侧：联系信息 -->
         <div class="space-y-6">
+          <!-- 开放时间 -->
+          <MuseumOpenHours 
+            :weekday="museum.weekdayOpenTime"
+            :weekend="museum.weekendOpenTime"
+            :closed-days="museum.closedDays"
+          />
+          
           <div class="bg-white rounded-sm p-6 shadow-sm space-y-4">
-            <h3 class="text-xl font-serif font-semibold text-museum-900 mb-4">参观信息</h3>
+            <h3 class="text-xl font-serif font-semibold text-museum-900 mb-4">联系方式</h3>
             
             <div class="space-y-4 text-sm">
               <div class="flex items-start gap-3">
@@ -95,11 +133,11 @@
                 </div>
               </div>
 
-              <div v-if="museum.openTime" class="flex items-start gap-3">
-                <Clock class="w-5 h-5 text-museum-gold flex-shrink-0 mt-0.5" />
+              <div v-if="museum.email" class="flex items-start gap-3">
+                <Globe class="w-5 h-5 text-museum-gold flex-shrink-0 mt-0.5" />
                 <div>
-                  <p class="font-medium text-museum-900 mb-1">开放时间</p>
-                  <p class="text-gray-600">{{ museum.openTime }}</p>
+                  <p class="font-medium text-museum-900 mb-1">邮箱</p>
+                  <p class="text-gray-600">{{ museum.email }}</p>
                 </div>
               </div>
 
@@ -149,6 +187,9 @@ import { ref, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { getMuseumById, getMuseumHalls } from '@/api/museum'
 import { ArrowLeft, MapPin, Phone, Clock, Globe } from 'lucide-vue-next'
+import MuseumOpenHours from '@/components/user/MuseumOpenHours.vue'
+import MuseumFacilities from '@/components/user/MuseumFacilities.vue'
+import TransportationGuide from '@/components/user/TransportationGuide.vue'
 
 const route = useRoute()
 const museum = ref(null)

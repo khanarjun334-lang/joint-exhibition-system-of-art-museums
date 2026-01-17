@@ -29,4 +29,14 @@ public class ReservationDTO {
     @NotNull(message = "参观人数不能为空")
     @Min(value = 1, message = "参观人数至少为1")
     private Integer visitorCount;
+
+    /**
+     * 参观时段（如：10:00-12:00）
+     */
+    private String visitTime;
+
+    /**
+     * 预约备注
+     */
+    private String remarks;
 }

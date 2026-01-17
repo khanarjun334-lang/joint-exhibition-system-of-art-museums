@@ -1,5 +1,6 @@
 package com.artmuseum.service.impl;
 
+import cn.hutool.json.JSONUtil;
 import com.artmuseum.common.exception.BusinessException;
 import com.artmuseum.common.result.ResultCode;
 import com.artmuseum.dto.ArtworkDTO;
@@ -10,21 +11,26 @@ import com.artmuseum.mapper.ArtMuseumMapper;
 import com.artmuseum.mapper.ArtworkMapper;
 import com.artmuseum.mapper.CategoryMapper;
 import com.artmuseum.service.ArtworkService;
+import com.artmuseum.service.SysFileService;
 import com.artmuseum.vo.ArtworkVO;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
 /**
  * 艺术品服务实现类
  */
+@Slf4j
 @Service
 public class ArtworkServiceImpl implements ArtworkService {
 
@@ -36,6 +42,9 @@ public class ArtworkServiceImpl implements ArtworkService {
 
     @Autowired
     private CategoryMapper categoryMapper;
+
+    @Autowired
+    private SysFileService sysFileService;
 
     @Override
     public IPage<ArtworkVO> page(Integer pageNum, Integer pageSize, String name, Long museumId, Long categoryId) {
@@ -64,10 +73,43 @@ public class ArtworkServiceImpl implements ArtworkService {
         // 增加浏览次数
         artworkMapper.incrementViewCount(id);
         artwork.setViewCount(artwork.getViewCount() + 1);
-        return toVO(artwork);
+        
+        ArtworkVO vo = toVO(artwork);
+        // 获取相关艺术品推荐
+        vo.setRelatedArtworks(getRelatedArtworks(artwork));
+        
+        return vo;
+    }
+    
+    /**
+     * 获取相关艺术品推荐
+     * 推荐逻辑：同一美术馆、同一分类、同一作者的其他艺术品
+     */
+    private List<ArtworkVO> getRelatedArtworks(Artwork artwork) {
+        LambdaQueryWrapper<Artwork> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(Artwork::getStatus, 1);
+        wrapper.ne(Artwork::getId, artwork.getId());
+        
+        // 优先推荐同一作者的作品
+        if (StringUtils.hasText(artwork.getAuthor())) {
+            wrapper.eq(Artwork::getAuthor, artwork.getAuthor());
+        } else if (artwork.getCategoryId() != null) {
+            // 其次推荐同一分类的作品
+            wrapper.eq(Artwork::getCategoryId, artwork.getCategoryId());
+        } else if (artwork.getMuseumId() != null) {
+            // 最后推荐同一美术馆的作品
+            wrapper.eq(Artwork::getMuseumId, artwork.getMuseumId());
+        }
+        
+        wrapper.orderByDesc(Artwork::getViewCount);
+        wrapper.last("LIMIT 6");
+        
+        List<Artwork> artworks = artworkMapper.selectList(wrapper);
+        return artworks.stream().map(this::toVO).collect(Collectors.toList());
     }
 
     @Override
+    @Transactional
     public void create(ArtworkDTO dto) {
         Artwork artwork = new Artwork();
         BeanUtils.copyProperties(dto, artwork);
@@ -76,9 +118,13 @@ public class ArtworkServiceImpl implements ArtworkService {
             artwork.setStatus(1);
         }
         artworkMapper.insert(artwork);
+        
+        // 将关联的图片标记为正式文件
+        markFilesAsOfficial(dto);
     }
 
     @Override
+    @Transactional
     public void update(ArtworkDTO dto) {
         Artwork artwork = artworkMapper.selectById(dto.getId());
         if (artwork == null) {
@@ -86,6 +132,39 @@ public class ArtworkServiceImpl implements ArtworkService {
         }
         BeanUtils.copyProperties(dto, artwork);
         artworkMapper.updateById(artwork);
+        
+        // 将新上传的图片标记为正式文件
+        markFilesAsOfficial(dto);
+    }
+    
+    /**
+     * 将艺术品关联的图片标记为正式文件
+     */
+    private void markFilesAsOfficial(ArtworkDTO dto) {
+        List<String> imageUrls = new ArrayList<>();
+        
+        // 添加封面图片
+        if (StringUtils.hasText(dto.getCoverImage())) {
+            imageUrls.add(dto.getCoverImage());
+        }
+        
+        // 添加艺术品图片列表
+        if (StringUtils.hasText(dto.getImages())) {
+            try {
+                List<String> images = JSONUtil.toList(dto.getImages(), String.class);
+                if (images != null && !images.isEmpty()) {
+                    imageUrls.addAll(images);
+                }
+            } catch (Exception e) {
+                log.error("解析图片列表失败: {}", dto.getImages(), e);
+            }
+        }
+        
+        // 标记为正式文件
+        if (!imageUrls.isEmpty()) {
+            log.info("标记艺术品 {} 的 {} 个图片为正式文件", dto.getName(), imageUrls.size());
+            sysFileService.markAsOfficial(imageUrls);
+        }
     }
 
     @Override

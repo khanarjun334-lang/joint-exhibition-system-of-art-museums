@@ -184,28 +184,45 @@ const templateCode = computed(() => template.value?.code || '')
 onMounted(async () => {
   const res = await getArtworkById(route.params.id)
   detail.value = res.data
+  
+  console.log('=== CMS Debug Info ===')
+  console.log('Artwork ID:', route.params.id)
+  console.log('Artwork Detail:', detail.value)
 
   try {
     const contentRes = await getContentByArtworkId(route.params.id)
+    console.log('CMS Content Response:', contentRes)
+    console.log('CMS Content Data:', contentRes.data)
+    
     if (contentRes.data) {
       cmsContent.value = contentRes.data
+      console.log('Published Status:', contentRes.data.published)
+      console.log('Template ID:', contentRes.data.templateId)
+      
       try {
         contentData.value = JSON.parse(contentRes.data.contentData || '{}')
+        console.log('Parsed Content Data:', contentData.value)
       } catch (e) {
+        console.error('Failed to parse contentData:', e)
         contentData.value = {}
       }
       if (contentRes.data.templateId) {
         const tplRes = await getTemplateById(contentRes.data.templateId)
         template.value = tplRes.data
+        console.log('Template:', template.value)
       }
       if (contentRes.data.artistId) {
         const artistRes = await getArtistById(contentRes.data.artistId)
         artist.value = artistRes.data
+        console.log('Artist:', artist.value)
       }
+    } else {
+      console.log('No CMS content data returned')
     }
   } catch (e) {
-    console.log('No CMS content')
+    console.error('Error loading CMS content:', e)
   }
+  console.log('=== End CMS Debug ===')
 })
 
 function parseImageList(data) {

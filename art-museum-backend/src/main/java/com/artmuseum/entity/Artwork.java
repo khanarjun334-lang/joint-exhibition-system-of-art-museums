@@ -72,6 +72,36 @@ public class Artwork implements Serializable {
     private Integer viewCount;
 
     /**
+     * 创作年份
+     */
+    @TableField("creation_year")
+    private Integer creationYear;
+
+    /**
+     * 艺术流派/风格
+     */
+    @TableField("art_style")
+    private String artStyle;
+
+    /**
+     * 收藏编号
+     */
+    @TableField("collection_no")
+    private String collectionNo;
+
+    /**
+     * 实物状态: 0-在库, 1-展出中, 2-外借, 3-修复中
+     */
+    @TableField("physical_status")
+    private Integer physicalStatus;
+
+    /**
+     * 当前位置
+     */
+    @TableField("current_location")
+    private String currentLocation;
+
+    /**
      * 状态: 0-下架, 1-上架
      */
     private Integer status;

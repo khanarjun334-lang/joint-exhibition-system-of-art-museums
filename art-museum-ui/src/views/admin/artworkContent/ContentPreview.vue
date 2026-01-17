@@ -190,7 +190,7 @@ function parseSections(data) {
 /* 经典模板预览 */
 .preview-classic {
   .hero-section {
-    .hero-image { width: 100%; max-height: 200px; object-fit: cover; }
+    .hero-image { width: 100%; max-height: 200px; object-fit: contain; background: #fafafa; }
   }
   .content-section {
     padding: 20px;
@@ -201,7 +201,7 @@ function parseSections(data) {
     .details-gallery {
       h3 { font-size: 14px; margin-bottom: 8px; }
       .gallery-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-      img { width: 100%; height: 60px; object-fit: cover; border-radius: 4px; }
+      img { width: 100%; height: auto; max-height: 120px; object-fit: contain; border-radius: 4px; border: 1px solid #e4e7ed; background: #fafafa; }
     }
     .artist-intro {
       margin-top: 16px;
@@ -218,7 +218,8 @@ function parseSections(data) {
   .fullscreen-hero {
     position: relative;
     height: 200px;
-    img { width: 100%; height: 100%; object-fit: cover; }
+    background: #fafafa;
+    img { width: 100%; height: 100%; object-fit: contain; }
     .hero-overlay {
       position: absolute;
       bottom: 0;
@@ -235,7 +236,7 @@ function parseSections(data) {
     padding: 16px;
     .description { font-size: 13px; line-height: 1.6; color: #4e5969; }
     .gallery { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 12px; }
-    .gallery img { width: 100%; height: 80px; object-fit: cover; border-radius: 4px; }
+    .gallery img { width: 100%; height: auto; max-height: 100px; object-fit: contain; border-radius: 4px; background: #fafafa; border: 1px solid #e4e7ed; }
   }
 }
 
@@ -244,7 +245,8 @@ function parseSections(data) {
   .cover-section {
     position: relative;
     height: 150px;
-    img { width: 100%; height: 100%; object-fit: cover; }
+    background: #fafafa;
+    img { width: 100%; height: 100%; object-fit: contain; }
     .cover-info {
       position: absolute;
       bottom: 16px;
@@ -282,7 +284,7 @@ function parseSections(data) {
       gap: 16px;
       margin-bottom: 20px;
       &.reverse { flex-direction: row-reverse; }
-      .section-image { flex: 1; img { width: 100%; height: 100px; object-fit: cover; border-radius: 8px; } }
+      .section-image { flex: 1; img { width: 100%; height: auto; max-height: 120px; object-fit: contain; border-radius: 8px; background: #fafafa; border: 1px solid #e4e7ed; } }
       .section-content { flex: 1; h3 { font-size: 14px; margin-bottom: 8px; } p { font-size: 12px; line-height: 1.5; color: #4e5969; } }
     }
   }

@@ -43,6 +43,46 @@ public class ExhibitionVO {
     private LocalDateTime createTime;
 
     /**
+     * 每日开放时间
+     */
+    private String dailyOpenTime;
+
+    /**
+     * 休息日
+     */
+    private String closedDays;
+
+    /**
+     * 策展人
+     */
+    private String curator;
+
+    /**
+     * 策展人寄语
+     */
+    private String curatorNote;
+
+    /**
+     * 参观须知
+     */
+    private String visitNotice;
+
+    /**
+     * 展览主题
+     */
+    private String theme;
+
+    /**
+     * 展览亮点
+     */
+    private String highlights;
+
+    /**
+     * 浏览次数
+     */
+    private Integer viewCount;
+
+    /**
      * 展览包含的艺术品列表
      */
     private List<ArtworkVO> artworks;

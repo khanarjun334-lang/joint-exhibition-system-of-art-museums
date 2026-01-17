@@ -62,9 +62,25 @@ const routes = [
         component: () => import('@/views/user/UserMuseumDetail.vue')
       },
       {
+        path: 'news',
+        name: 'NewsList',
+        component: () => import('@/views/user/UserNewsList.vue')
+      },
+      {
+        path: 'news/:id',
+        name: 'NewsDetail',
+        component: () => import('@/views/user/UserNewsDetail.vue')
+      },
+      {
         path: 'my-reservations',
         name: 'MyReservations',
         component: () => import('@/views/user/UserReservations.vue'),
+        meta: { requiresAuth: true }
+      },
+      {
+        path: 'reservations/:id',
+        name: 'ReservationDetail',
+        component: () => import('@/views/user/UserReservationDetail.vue'),
         meta: { requiresAuth: true }
       }
     ]
@@ -138,6 +154,16 @@ const routes = [
         path: 'config',
         name: 'ConfigManage',
         component: () => import('@/views/admin/config/index.vue')
+      },
+      {
+        path: 'banner',
+        name: 'BannerManage',
+        component: () => import('@/views/admin/banner/index.vue')
+      },
+      {
+        path: 'news',
+        name: 'NewsManage',
+        component: () => import('@/views/admin/news/index.vue')
       }
     ]
   }

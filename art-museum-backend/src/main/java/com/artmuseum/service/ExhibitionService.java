@@ -4,6 +4,7 @@ import com.artmuseum.dto.ExhibitionDTO;
 import com.artmuseum.vo.ArtworkVO;
 import com.artmuseum.vo.ExhibitionVO;
 import com.baomidou.mybatisplus.core.metadata.IPage;
+import java.time.LocalDate;
 import java.util.List;
 
 /**
@@ -73,4 +74,19 @@ public interface ExhibitionService {
      * @param rejectReason 拒绝原因(拒绝时必填)
      */
     void audit(Long id, Boolean approved, String rejectReason);
+
+    /**
+     * 增加浏览次数
+     * @param id 展览ID
+     * @return 更新后的浏览次数
+     */
+    Integer incrementViewCount(Long id);
+
+    /**
+     * 检查指定日期是否为休息日
+     * @param id 展览ID
+     * @param visitDate 参观日期
+     * @return true-是休息日, false-不是休息日
+     */
+    boolean isClosedDay(Long id, LocalDate visitDate);
 }

@@ -53,6 +53,16 @@ public class Reservation implements Serializable {
     private Integer visitorCount;
 
     /**
+     * 参观时段
+     */
+    private String visitTime;
+
+    /**
+     * 预约备注
+     */
+    private String remarks;
+
+    /**
      * 状态: 0-已取消, 1-已预约, 2-已签到
      */
     private Integer status;

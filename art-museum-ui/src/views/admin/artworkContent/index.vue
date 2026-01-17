@@ -37,15 +37,21 @@
           </template>
         </el-table-column>
         <el-table-column prop="publishTime" label="发布时间" width="160" />
-        <el-table-column label="操作" width="260">
+        <el-table-column label="操作" width="320" fixed="right">
           <template #default="{ row }">
-            <el-button link type="primary" @click="handleEdit(row)">编辑</el-button>
-            <el-button link type="primary" @click="handleEditContent(row)">编辑内容</el-button>
-            <el-button link type="info" @click="handlePreview(row)">预览</el-button>
-            <el-button link :type="row.published === 1 ? 'warning' : 'success'" @click="handlePublish(row)">
-              {{ row.published === 1 ? '取消发布' : '发布' }}
-            </el-button>
-            <el-button link type="danger" @click="handleDelete(row)">删除</el-button>
+            <div class="operation-buttons">
+              <el-button link type="primary" size="small" @click="handleEdit(row)">编辑</el-button>
+              <el-divider direction="vertical" />
+              <el-button link type="primary" size="small" @click="handleEditContent(row)">编辑内容</el-button>
+              <el-divider direction="vertical" />
+              <el-button link type="info" size="small" @click="handlePreview(row)">预览</el-button>
+              <el-divider direction="vertical" />
+              <el-button link :type="row.published === 1 ? 'warning' : 'success'" size="small" @click="handlePublish(row)">
+                {{ row.published === 1 ? '取消发布' : '发布' }}
+              </el-button>
+              <el-divider direction="vertical" />
+              <el-button link type="danger" size="small" @click="handleDelete(row)">删除</el-button>
+            </div>
           </template>
         </el-table-column>
       </el-table>
@@ -95,48 +101,68 @@
           </div>
           <el-form label-width="100px" class="dynamic-form">
             <template v-for="field in schemaFields" :key="field.key">
+              <!-- 文本输入 -->
               <el-form-item v-if="field.type === 'text'" :label="field.label" :required="field.required">
-                <el-input v-model="contentData[field.key]" />
+                <el-input v-model="contentData[field.key]" :placeholder="field.placeholder || '请输入' + field.label" />
               </el-form-item>
+              
+              <!-- 多行文本 -->
               <el-form-item v-else-if="field.type === 'textarea'" :label="field.label" :required="field.required">
-                <el-input v-model="contentData[field.key]" type="textarea" :rows="3" />
+                <el-input 
+                  v-model="contentData[field.key]" 
+                  type="textarea" 
+                  :rows="3" 
+                  :placeholder="field.placeholder || '请输入' + field.label"
+                />
               </el-form-item>
+              
+              <!-- 富文本编辑器 -->
               <el-form-item v-else-if="field.type === 'richtext'" :label="field.label" :required="field.required">
-                <el-input v-model="contentData[field.key]" type="textarea" :rows="4" placeholder="支持HTML格式" />
+                <RichTextEditor v-model="contentData[field.key]" />
               </el-form-item>
+              
+              <!-- 单图上传 -->
               <el-form-item v-else-if="field.type === 'image'" :label="field.label" :required="field.required">
-                <div class="image-upload-wrapper">
-                  <el-input v-model="contentData[field.key]" placeholder="图片URL" style="flex:1" />
-                  <el-upload :action="uploadUrl" :headers="uploadHeaders" :show-file-list="false"
-                    :on-success="(res) => handleUploadSuccess(res, field.key)" accept="image/*">
-                    <el-button type="primary" size="small">上传</el-button>
-                  </el-upload>
-                </div>
-                <img v-if="contentData[field.key]" :src="contentData[field.key]" class="preview-img" />
+                <ImageUploader 
+                  v-model="contentData[field.key]" 
+                  :tip="field.placeholder || '支持拖拽上传'"
+                />
               </el-form-item>
+              
+              <!-- 多图上传 -->
               <el-form-item v-else-if="field.type === 'imageList'" :label="field.label">
-                <div class="image-list-wrapper">
-                  <el-input v-model="contentData[field.key]" type="textarea" :rows="3" placeholder="多个图片URL，每行一个" />
-                  <el-upload :action="uploadUrl" :headers="uploadHeaders" :show-file-list="false"
-                    :on-success="(res) => handleUploadSuccessAppend(res, field.key)" accept="image/*">
-                    <el-button type="primary" size="small" style="margin-top:8px">添加图片</el-button>
-                  </el-upload>
-                </div>
+                <ImageUploader 
+                  v-model="contentData[field.key]" 
+                  :multiple="true"
+                  :limit="10"
+                  :tip="field.placeholder || '支持上传多张图片'"
+                />
               </el-form-item>
+              
+              <!-- 视频上传 -->
               <el-form-item v-else-if="field.type === 'video'" :label="field.label">
-                <div class="image-upload-wrapper">
+                <div class="video-upload-wrapper">
                   <el-input v-model="contentData[field.key]" placeholder="视频URL" style="flex:1" />
-                  <el-upload :action="uploadUrl" :headers="uploadHeaders" :show-file-list="false"
-                    :on-success="(res) => handleUploadSuccess(res, field.key)" accept="video/*">
-                    <el-button type="primary" size="small">上传</el-button>
+                  <el-upload 
+                    :action="uploadUrl" 
+                    :headers="uploadHeaders" 
+                    :show-file-list="false"
+                    :on-success="(res) => handleUploadSuccess(res, field.key)" 
+                    accept="video/*"
+                  >
+                    <el-button type="primary" size="small">上传视频</el-button>
                   </el-upload>
                 </div>
               </el-form-item>
+              
+              <!-- 时间线编辑器 -->
               <el-form-item v-else-if="field.type === 'timeline'" :label="field.label">
-                <el-input v-model="contentData[field.key]" type="textarea" :rows="5" placeholder='[{"time":"1889","title":"创作","desc":"..."}]' />
+                <TimelineEditor v-model="contentData[field.key]" />
               </el-form-item>
+              
+              <!-- 章节编辑器 -->
               <el-form-item v-else-if="field.type === 'sections'" :label="field.label">
-                <el-input v-model="contentData[field.key]" type="textarea" :rows="5" placeholder='[{"title":"标题","content":"内容","image":"图片URL"}]' />
+                <SectionsEditor v-model="contentData[field.key]" />
               </el-form-item>
             </template>
           </el-form>
@@ -158,9 +184,27 @@
     </el-dialog>
 
     <!-- 全屏预览对话框 -->
-    <el-dialog v-model="previewDialogVisible" title="页面预览" width="80%" top="5vh">
-      <div class="fullscreen-preview">
-        <ContentPreview :template-code="previewTemplate?.code || ''" :data="previewData" :artwork="previewArtwork" :artist="previewArtist" />
+    <el-dialog 
+      v-model="previewDialogVisible" 
+      title="页面预览" 
+      width="90%" 
+      top="3vh"
+      :close-on-click-modal="false"
+      class="preview-dialog"
+    >
+      <div class="fullscreen-preview-wrapper">
+        <div class="preview-toolbar">
+          <el-tag type="info">{{ previewTemplate?.name || '未选择模板' }}</el-tag>
+          <el-tag>{{ previewArtwork?.name || '未选择艺术品' }}</el-tag>
+        </div>
+        <div class="fullscreen-preview">
+          <ContentPreview 
+            :template-code="previewTemplate?.code || ''" 
+            :data="previewData" 
+            :artwork="previewArtwork" 
+            :artist="previewArtist" 
+          />
+        </div>
       </div>
     </el-dialog>
   </div>
@@ -175,6 +219,10 @@ import { getArtworkList } from '@/api/artwork'
 import { getToken } from '@/utils/auth'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import ContentPreview from './ContentPreview.vue'
+import RichTextEditor from '@/components/cms/RichTextEditor.vue'
+import ImageUploader from '@/components/cms/ImageUploader.vue'
+import TimelineEditor from '@/components/cms/TimelineEditor.vue'
+import SectionsEditor from '@/components/cms/SectionsEditor.vue'
 
 const loading = ref(false)
 const tableData = ref([])
@@ -188,6 +236,9 @@ const currentTemplate = ref(null)
 const schemaFields = ref([])
 const contentData = ref({})
 const currentContentId = ref(null)
+const currentArtworkId = ref(null)
+const currentTemplateId = ref(null)
+const currentArtistId = ref(null)
 const currentArtwork = ref(null)
 const currentArtist = ref(null)
 const previewTemplate = ref(null)
@@ -236,6 +287,10 @@ function handleEdit(row) { dialogTitle.value = '编辑内容'; Object.assign(for
 
 async function handleEditContent(row) {
   currentContentId.value = row.id
+  currentArtworkId.value = row.artworkId
+  currentTemplateId.value = row.templateId
+  currentArtistId.value = row.artistId
+  
   const tpl = templates.value.find(t => t.id === row.templateId)
   if (!tpl) { ElMessage.error('模板不存在'); return }
   currentTemplate.value = tpl
@@ -255,21 +310,34 @@ async function handlePreview(row) {
 }
 
 function handleUploadSuccess(res, fieldKey) {
-  if (res.code === 200 && res.data) { contentData.value[fieldKey] = res.data; ElMessage.success('上传成功') }
-  else { ElMessage.error(res.message || '上传失败') }
-}
-
-function handleUploadSuccessAppend(res, fieldKey) {
-  if (res.code === 200 && res.data) {
-    const current = contentData.value[fieldKey] || ''
-    contentData.value[fieldKey] = current ? current + '\n' + res.data : res.data
-    ElMessage.success('上传成功')
-  } else { ElMessage.error(res.message || '上传失败') }
+  if (res.code === 200 && res.data) { 
+    contentData.value[fieldKey] = res.data
+    ElMessage.success('上传成功') 
+  } else { 
+    ElMessage.error(res.message || '上传失败') 
+  }
 }
 
 async function handleSaveContent() {
-  await updateArtworkContent({ id: currentContentId.value, contentData: JSON.stringify(contentData.value) })
-  ElMessage.success('保存成功'); contentDialogVisible.value = false; loadData()
+  // 处理 imageList 类型的数据
+  const processedData = { ...contentData.value }
+  schemaFields.value.forEach(field => {
+    if (field.type === 'imageList' && Array.isArray(processedData[field.key])) {
+      // 将数组转换为换行分隔的字符串
+      processedData[field.key] = processedData[field.key].join('\n')
+    }
+  })
+  
+  await updateArtworkContent({ 
+    id: currentContentId.value,
+    artworkId: currentArtworkId.value,
+    templateId: currentTemplateId.value,
+    artistId: currentArtistId.value,
+    contentData: JSON.stringify(processedData) 
+  })
+  ElMessage.success('保存成功')
+  contentDialogVisible.value = false
+  loadData()
 }
 
 async function handleSubmit() {
@@ -294,16 +362,85 @@ async function handleDelete(row) {
 
 <style scoped lang="scss">
 .card-header { display: flex; justify-content: space-between; align-items: center; }
+
+.operation-buttons {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+  
+  .el-divider--vertical {
+    margin: 0 4px;
+    height: 14px;
+  }
+}
+
 .content-editor-wrapper { display: flex; gap: 20px; height: 70vh; }
-.editor-panel { flex: 1; overflow-y: auto; padding-right: 10px;
-  .template-info { margin-bottom: 16px; display: flex; align-items: center; gap: 12px; .desc { color: #909399; font-size: 13px; } }
+.editor-panel { 
+  flex: 1; 
+  overflow-y: auto; 
+  padding-right: 10px;
+  .template-info { 
+    margin-bottom: 16px; 
+    display: flex; 
+    align-items: center; 
+    gap: 12px; 
+    padding: 12px;
+    background: #f0f7ff;
+    border-radius: 4px;
+    border-left: 3px solid #165dff;
+    .desc { color: #606266; font-size: 13px; } 
+  }
 }
-.preview-panel { flex: 1; border: 1px solid #e4e7ed; border-radius: 8px; overflow: hidden; display: flex; flex-direction: column;
-  .preview-header { padding: 12px 16px; background: #f5f7fa; border-bottom: 1px solid #e4e7ed; display: flex; justify-content: space-between; align-items: center; font-weight: 500; }
-  .preview-content { flex: 1; overflow-y: auto; background: #fafafa; }
+.preview-panel { 
+  flex: 1; 
+  border: 1px solid #e4e7ed; 
+  border-radius: 8px; 
+  overflow: hidden; 
+  display: flex; 
+  flex-direction: column;
+  .preview-header { 
+    padding: 12px 16px; 
+    background: #f5f7fa; 
+    border-bottom: 1px solid #e4e7ed; 
+    display: flex; 
+    justify-content: space-between; 
+    align-items: center; 
+    font-weight: 500; 
+  }
+  .preview-content { 
+    flex: 1; 
+    overflow-y: auto; 
+    background: #fafafa; 
+  }
 }
-.image-upload-wrapper { display: flex; gap: 8px; width: 100%; }
-.image-list-wrapper { width: 100%; }
-.preview-img { max-width: 200px; max-height: 120px; margin-top: 8px; border-radius: 4px; }
-.fullscreen-preview { max-height: 70vh; overflow-y: auto; }
+.video-upload-wrapper { 
+  display: flex; 
+  gap: 8px; 
+  width: 100%; 
+}
+
+.preview-dialog {
+  .fullscreen-preview-wrapper {
+    display: flex;
+    flex-direction: column;
+    height: 80vh;
+    
+    .preview-toolbar {
+      display: flex;
+      gap: 12px;
+      padding: 12px;
+      background: #f5f7fa;
+      border-bottom: 1px solid #e4e7ed;
+      border-radius: 4px 4px 0 0;
+    }
+    
+    .fullscreen-preview {
+      flex: 1;
+      overflow-y: auto;
+      background: white;
+      padding: 20px;
+    }
+  }
+}
 </style>

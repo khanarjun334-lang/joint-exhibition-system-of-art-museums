@@ -23,11 +23,40 @@
 
     <!-- 主内容 -->
     <main v-else>
-      <!-- Hero区域 -->
+      <!-- 轮播图 -->
+      <HomeBanner v-if="banners.length > 0" :banners="banners" />
+      
+      <!-- Hero区域（如果没有轮播图则显示） -->
       <UserHero 
+        v-else
         :featured-exhibition="featuredExhibition"
         @view-details="handleViewDetails"
       />
+      
+      <!-- 新闻区域 -->
+      <section v-if="featuredNews.length > 0" class="py-16 px-4 bg-white">
+        <div class="max-w-7xl mx-auto">
+          <div class="flex justify-between items-center mb-8">
+            <h2 class="text-3xl font-bold text-gray-900">最新资讯</h2>
+            <router-link 
+              to="/news" 
+              class="text-museum-900 hover:text-museum-gold transition-colors flex items-center gap-2"
+            >
+              查看更多
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+              </svg>
+            </router-link>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <NewsCard 
+              v-for="news in featuredNews" 
+              :key="news.id" 
+              :news="news" 
+            />
+          </div>
+        </div>
+      </section>
       
       <!-- 展览列表 -->
       <UserExhibitionList 
@@ -39,14 +68,21 @@
 </template>
 
 <script setup>
-import { onMounted, computed } from 'vue'
+import { ref, onMounted, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { useUserExhibitionStore } from '@/stores/userExhibition'
+import { getActiveBanners } from '@/api/banner'
+import { getFeaturedNews } from '@/api/news'
 import UserHero from '@/components/user/UserHero.vue'
 import UserExhibitionList from '@/components/user/UserExhibitionList.vue'
+import HomeBanner from '@/components/common/HomeBanner.vue'
+import NewsCard from '@/components/common/NewsCard.vue'
 
 const router = useRouter()
 const exhibitionStore = useUserExhibitionStore()
+
+const banners = ref([])
+const featuredNews = ref([])
 
 const exhibitions = computed(() => exhibitionStore.exhibitions)
 const featuredExhibition = computed(() => exhibitionStore.featuredExhibition)
@@ -69,8 +105,39 @@ const retryFetch = () => {
   exhibitionStore.fetchExhibitions()
 }
 
+const loadBanners = async () => {
+  try {
+    console.log('开始加载轮播图...')
+    // 尝试获取用户首页的轮播图，如果没有则获取首页的
+    let res = await getActiveBanners('user')
+    console.log('用户首页轮播图API响应:', res)
+    
+    if (!res.data || res.data.length === 0) {
+      console.log('用户首页没有轮播图，尝试获取首页轮播图...')
+      res = await getActiveBanners('home')
+      console.log('首页轮播图API响应:', res)
+    }
+    
+    banners.value = res.data || []
+    console.log('最终轮播图数据:', banners.value)
+  } catch (err) {
+    console.error('Failed to load banners:', err)
+  }
+}
+
+const loadFeaturedNews = async () => {
+  try {
+    const res = await getFeaturedNews(4)
+    featuredNews.value = res.data || []
+  } catch (err) {
+    console.error('Failed to load featured news:', err)
+  }
+}
+
 onMounted(() => {
   exhibitionStore.fetchExhibitions()
+  loadBanners()
+  loadFeaturedNews()
 })
 </script>
 

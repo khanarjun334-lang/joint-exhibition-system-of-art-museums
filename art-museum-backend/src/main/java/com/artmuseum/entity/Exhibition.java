@@ -84,6 +84,54 @@ public class Exhibition implements Serializable {
     private Long jointExhibitionId;
 
     /**
+     * 每日开放时间（如：09:00-17:00）
+     */
+    @TableField("daily_open_time")
+    private String dailyOpenTime;
+
+    /**
+     * 休息日（如：周一闭馆）
+     */
+    @TableField("closed_days")
+    private String closedDays;
+
+    /**
+     * 策展人
+     */
+    @TableField("curator")
+    private String curator;
+
+    /**
+     * 策展人寄语
+     */
+    @TableField("curator_note")
+    private String curatorNote;
+
+    /**
+     * 参观须知
+     */
+    @TableField("visit_notice")
+    private String visitNotice;
+
+    /**
+     * 展览主题
+     */
+    @TableField("theme")
+    private String theme;
+
+    /**
+     * 展览亮点
+     */
+    @TableField("highlights")
+    private String highlights;
+
+    /**
+     * 浏览次数
+     */
+    @TableField("view_count")
+    private Integer viewCount;
+
+    /**
      * 创建时间
      */
     @TableField(fill = FieldFill.INSERT)

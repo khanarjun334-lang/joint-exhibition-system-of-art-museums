@@ -35,4 +35,29 @@ public class ArtworkDTO {
     private String images;
 
     private Integer status;
+
+    /**
+     * 创作年份
+     */
+    private Integer creationYear;
+
+    /**
+     * 艺术流派
+     */
+    private String artStyle;
+
+    /**
+     * 收藏编号
+     */
+    private String collectionNo;
+
+    /**
+     * 实物状态（1-在库，2-展出中，3-借出，4-修复中）
+     */
+    private Integer physicalStatus;
+
+    /**
+     * 当前位置
+     */
+    private String currentLocation;
 }

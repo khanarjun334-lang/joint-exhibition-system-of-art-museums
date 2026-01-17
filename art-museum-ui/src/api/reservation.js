@@ -23,3 +23,11 @@ export function checkinReservation(id) {
 export function getAvailableDates(exhibitionId) {
   return request.get(`/reservations/exhibitions/${exhibitionId}/available-dates`)
 }
+
+export function getAvailableSlots(params) {
+  return request.get('/reservations/available-slots', { params })
+}
+
+export function getReservationById(id) {
+  return request.get(`/reservations/${id}`)
+}

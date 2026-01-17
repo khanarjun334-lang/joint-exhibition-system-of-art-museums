@@ -69,6 +69,8 @@ public class ArtworkContentServiceImpl extends ServiceImpl<ArtworkContentMapper,
         ArtworkContent content = new ArtworkContent();
         BeanUtils.copyProperties(dto, content);
         content.setPublished(0);
+        content.setCreateTime(LocalDateTime.now());
+        content.setUpdateTime(LocalDateTime.now());
         save(content);
     }
 
@@ -76,6 +78,7 @@ public class ArtworkContentServiceImpl extends ServiceImpl<ArtworkContentMapper,
     public void update(ArtworkContentDTO dto) {
         ArtworkContent content = new ArtworkContent();
         BeanUtils.copyProperties(dto, content);
+        content.setUpdateTime(LocalDateTime.now());
         updateById(content);
     }
 

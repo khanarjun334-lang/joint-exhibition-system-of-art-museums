@@ -2,8 +2,23 @@
   <div class="default-artwork-view">
     <a-row :gutter="40">
       <a-col :span="12">
-        <div class="artwork-image">
-          <img :src="detail.coverImage || '/placeholder.jpg'" :alt="detail.name" />
+        <div class="artwork-image-gallery">
+          <!-- 主图 -->
+          <div class="main-image">
+            <img :src="currentImage" :alt="detail.name" />
+          </div>
+          <!-- 缩略图 -->
+          <div v-if="imagesList.length > 1" class="thumbnail-list">
+            <div 
+              v-for="(img, index) in imagesList" 
+              :key="index"
+              class="thumbnail-item"
+              :class="{ active: currentImageIndex === index }"
+              @click="currentImageIndex = index"
+            >
+              <img :src="img" :alt="`图片${index + 1}`" />
+            </div>
+          </div>
         </div>
       </a-col>
       <a-col :span="12">
@@ -75,9 +90,33 @@
 </template>
 
 <script setup>
-defineProps({
+import { ref, computed } from 'vue'
+
+const props = defineProps({
   detail: { type: Object, required: true },
   artist: { type: Object, default: null }
+})
+
+// 解析图片列表
+const imagesList = computed(() => {
+  if (props.detail.images) {
+    try {
+      const parsed = JSON.parse(props.detail.images)
+      return Array.isArray(parsed) ? parsed : []
+    } catch (e) {
+      return []
+    }
+  }
+  // 如果没有 images 字段，至少显示封面图
+  return props.detail.coverImage ? [props.detail.coverImage] : ['/placeholder.jpg']
+})
+
+// 当前显示的图片索引
+const currentImageIndex = ref(0)
+
+// 当前显示的图片
+const currentImage = computed(() => {
+  return imagesList.value[currentImageIndex.value] || '/placeholder.jpg'
 })
 </script>
 
@@ -89,11 +128,51 @@ defineProps({
   margin-bottom: 80px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
 
-  .artwork-image {
-    border-radius: 12px;
-    overflow: hidden;
-    background: #f7f8fa;
-    img { width: 100%; max-height: 600px; object-fit: contain; }
+  .artwork-image-gallery {
+    .main-image {
+      border-radius: 12px;
+      overflow: hidden;
+      background: #f7f8fa;
+      margin-bottom: 16px;
+      img { 
+        width: 100%; 
+        max-height: 600px; 
+        object-fit: contain; 
+      }
+    }
+    
+    .thumbnail-list {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      padding: 4px 0;
+      
+      .thumbnail-item {
+        flex-shrink: 0;
+        width: 80px;
+        height: 80px;
+        border-radius: 8px;
+        overflow: hidden;
+        cursor: pointer;
+        border: 2px solid transparent;
+        transition: all 0.3s;
+        
+        &:hover {
+          border-color: #165dff;
+        }
+        
+        &.active {
+          border-color: #165dff;
+          box-shadow: 0 0 0 2px rgba(22, 93, 255, 0.2);
+        }
+        
+        img {
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+        }
+      }
+    }
   }
 
   .artwork-info {

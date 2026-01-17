@@ -1,6 +1,7 @@
 package com.artmuseum.service;
 
 import com.artmuseum.dto.ReservationDTO;
+import com.artmuseum.vo.AvailableTimeSlotVO;
 import com.artmuseum.vo.ReservationVO;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 
@@ -42,4 +43,9 @@ public interface ReservationService {
      * 获取展览可预约日期及剩余名额
      */
     List<Map<String, Object>> getAvailableDates(Long exhibitionId);
+
+    /**
+     * 获取可用时段
+     */
+    List<AvailableTimeSlotVO> getAvailableSlots(Long exhibitionId, LocalDate visitDate);
 }

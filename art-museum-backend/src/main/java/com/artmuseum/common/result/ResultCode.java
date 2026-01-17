@@ -47,6 +47,8 @@ public enum ResultCode {
     RESERVATION_FULL(7002, "展览名额已满"),
     RESERVATION_EXISTS(7003, "已预约该展览"),
     RESERVATION_STATUS_ERROR(7004, "预约状态不允许此操作"),
+    RESERVATION_TIME_SLOT_FULL(7005, "该时段名额已满"),
+    RESERVATION_CLOSED_DAY(7006, "该日期为休息日，美术馆不开放"),
 
     // 文件相关 8001-8099
     FILE_SIZE_EXCEED(8001, "文件大小超过限制"),

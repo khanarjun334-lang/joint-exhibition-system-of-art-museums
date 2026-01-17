@@ -4,7 +4,7 @@
       <div class="flex justify-between items-center h-20">
         
         <!-- Logo和品牌名称 -->
-        <div class="flex items-center cursor-pointer group" @click="navigateHome">
+        <div class="flex items-center cursor-pointer group flex-shrink-0" @click="navigateHome">
           <div class="w-8 h-8 bg-museum-900 text-white flex items-center justify-center font-serif text-xl font-bold rounded-sm group-hover:bg-museum-gold transition-colors duration-300">
             M
           </div>
@@ -13,8 +13,8 @@
           </span>
         </div>
 
-        <!-- 导航链接 (桌面端) -->
-        <div class="hidden md:flex space-x-12">
+        <!-- 导航链接 (桌面端) - 绝对居中 -->
+        <div class="hidden md:flex space-x-12 absolute left-1/2 transform -translate-x-1/2">
           <button 
             @click="navigateHome" 
             class="text-museum-800 hover:text-museum-gold font-sans font-medium uppercase tracking-widest text-xs transition-colors"
@@ -39,14 +39,16 @@
           >
             美术馆
           </button>
+          <button 
+            @click="navigateNews"
+            class="text-museum-800 hover:text-museum-gold font-sans font-medium uppercase tracking-widest text-xs transition-colors"
+          >
+            资讯
+          </button>
         </div>
 
         <!-- 右侧按钮 -->
         <div class="flex items-center space-x-4 sm:space-x-6">
-          <button class="text-museum-800 hover:text-museum-gold">
-            <Search class="w-5 h-5" />
-          </button>
-          
           <!-- 未登录状态 -->
           <template v-if="!userStore.token">
             <button
@@ -130,6 +132,12 @@
           >
             美术馆
           </button>
+          <button 
+            @click="navigateNews"
+            class="text-museum-800 hover:text-museum-gold font-sans font-medium uppercase tracking-widest text-xs transition-colors text-left"
+          >
+            资讯
+          </button>
           
           <!-- 移动端登录/注册 -->
           <div class="pt-4 border-t border-gray-200 space-y-2">
@@ -197,6 +205,11 @@ const navigateArtworks = () => {
 
 const navigateMuseums = () => {
   router.push('/museums')
+  showMobileMenu.value = false
+}
+
+const navigateNews = () => {
+  router.push('/news')
   showMobileMenu.value = false
 }
 

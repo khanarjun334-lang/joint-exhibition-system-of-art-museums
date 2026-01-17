@@ -37,6 +37,36 @@ public class ArtworkVO {
 
     private Integer viewCount;
 
+    /**
+     * 创作年份
+     */
+    private Integer creationYear;
+
+    /**
+     * 艺术流派/风格
+     */
+    private String artStyle;
+
+    /**
+     * 收藏编号
+     */
+    private String collectionNo;
+
+    /**
+     * 实物状态: 0-在库, 1-展出中, 2-外借, 3-修复中
+     */
+    private Integer physicalStatus;
+
+    /**
+     * 当前位置
+     */
+    private String currentLocation;
+
+    /**
+     * 相关艺术品推荐列表
+     */
+    private java.util.List<ArtworkVO> relatedArtworks;
+
     private Integer status;
 
     private LocalDateTime createTime;

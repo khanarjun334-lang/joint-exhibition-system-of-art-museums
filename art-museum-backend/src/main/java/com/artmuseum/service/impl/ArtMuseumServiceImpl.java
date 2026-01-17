@@ -1,6 +1,7 @@
 package com.artmuseum.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.json.JSONUtil;
 import com.artmuseum.common.exception.BusinessException;
 import com.artmuseum.common.result.ResultCode;
 import com.artmuseum.dto.ArtMuseumDTO;
@@ -16,6 +17,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -122,6 +124,25 @@ public class ArtMuseumServiceImpl implements ArtMuseumService {
     private ArtMuseumVO toVO(ArtMuseum museum) {
         ArtMuseumVO vo = new ArtMuseumVO();
         BeanUtil.copyProperties(museum, vo);
+        
+        // 解析设施信息 JSON
+        if (museum.getFacilities() != null && !museum.getFacilities().isEmpty()) {
+            try {
+                vo.setFacilitiesList(JSONUtil.toList(museum.getFacilities(), String.class));
+            } catch (Exception e) {
+                vo.setFacilitiesList(new ArrayList<>());
+            }
+        }
+        
+        // 解析图片列表 JSON
+        if (museum.getImages() != null && !museum.getImages().isEmpty()) {
+            try {
+                vo.setImagesList(JSONUtil.toList(museum.getImages(), String.class));
+            } catch (Exception e) {
+                vo.setImagesList(new ArrayList<>());
+            }
+        }
+        
         return vo;
     }
 }

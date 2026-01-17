@@ -22,6 +22,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
+import java.time.DayOfWeek;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -97,6 +99,7 @@ public class ExhibitionServiceImpl implements ExhibitionService {
         BeanUtils.copyProperties(dto, exhibition);
         exhibition.setStatus(0); // 草稿状态
         exhibition.setIsJoint(0);
+        exhibition.setViewCount(0); // 初始化浏览次数为0
         exhibitionMapper.insert(exhibition);
     }
 
@@ -258,5 +261,63 @@ public class ExhibitionServiceImpl implements ExhibitionService {
             exhibition.setRejectReason(rejectReason);
         }
         exhibitionMapper.updateById(exhibition);
+    }
+
+    @Override
+    public Integer incrementViewCount(Long id) {
+        Exhibition exhibition = exhibitionMapper.selectById(id);
+        if (exhibition == null) {
+            throw new BusinessException(ResultCode.EXHIBITION_NOT_FOUND);
+        }
+        // 增加浏览次数
+        Integer currentCount = exhibition.getViewCount() != null ? exhibition.getViewCount() : 0;
+        exhibition.setViewCount(currentCount + 1);
+        exhibitionMapper.updateById(exhibition);
+        return exhibition.getViewCount();
+    }
+
+    @Override
+    public boolean isClosedDay(Long id, LocalDate visitDate) {
+        Exhibition exhibition = exhibitionMapper.selectById(id);
+        if (exhibition == null) {
+            throw new BusinessException(ResultCode.EXHIBITION_NOT_FOUND);
+        }
+        
+        // 如果没有设置休息日，则不休息
+        if (!StringUtils.hasText(exhibition.getClosedDays())) {
+            return false;
+        }
+        
+        // 获取参观日期是星期几
+        DayOfWeek dayOfWeek = visitDate.getDayOfWeek();
+        String closedDays = exhibition.getClosedDays().toLowerCase();
+        
+        // 检查是否匹配休息日
+        // 支持格式：周一、Monday、星期一、1等
+        switch (dayOfWeek) {
+            case MONDAY:
+                return closedDays.contains("周一") || closedDays.contains("星期一") || 
+                       closedDays.contains("monday") || closedDays.contains("1");
+            case TUESDAY:
+                return closedDays.contains("周二") || closedDays.contains("星期二") || 
+                       closedDays.contains("tuesday") || closedDays.contains("2");
+            case WEDNESDAY:
+                return closedDays.contains("周三") || closedDays.contains("星期三") || 
+                       closedDays.contains("wednesday") || closedDays.contains("3");
+            case THURSDAY:
+                return closedDays.contains("周四") || closedDays.contains("星期四") || 
+                       closedDays.contains("thursday") || closedDays.contains("4");
+            case FRIDAY:
+                return closedDays.contains("周五") || closedDays.contains("星期五") || 
+                       closedDays.contains("friday") || closedDays.contains("5");
+            case SATURDAY:
+                return closedDays.contains("周六") || closedDays.contains("星期六") || 
+                       closedDays.contains("saturday") || closedDays.contains("6");
+            case SUNDAY:
+                return closedDays.contains("周日") || closedDays.contains("星期日") || 
+                       closedDays.contains("sunday") || closedDays.contains("7") || closedDays.contains("0");
+            default:
+                return false;
+        }
     }
 }

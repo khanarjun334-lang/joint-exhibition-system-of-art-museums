@@ -12,6 +12,7 @@ import com.artmuseum.mapper.ExhibitionMapper;
 import com.artmuseum.mapper.ReservationMapper;
 import com.artmuseum.mapper.UserMapper;
 import com.artmuseum.service.ReservationService;
+import com.artmuseum.vo.AvailableTimeSlotVO;
 import com.artmuseum.vo.ReservationVO;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
@@ -19,6 +20,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
@@ -41,6 +43,19 @@ public class ReservationServiceImpl implements ReservationService {
 
     @Autowired
     private UserMapper userMapper;
+
+    @Autowired
+    private com.artmuseum.service.ExhibitionService exhibitionService;
+
+    /**
+     * 默认时段配置
+     */
+    private static final List<String> DEFAULT_TIME_SLOTS = Arrays.asList(
+        "09:00-11:00",
+        "11:00-13:00",
+        "13:00-15:00",
+        "15:00-17:00"
+    );
 
     @Override
     public IPage<ReservationVO> page(Integer pageNum, Integer pageSize, Long exhibitionId, LocalDate visitDate, Integer status) {
@@ -70,13 +85,36 @@ public class ReservationServiceImpl implements ReservationService {
         return reservationPage.convert(this::toVO);
     }
 
+    /**
+     * 创建预约
+     * 使用 @Transactional 注解确保事务一致性
+     * 使用数据库行级锁（SELECT FOR UPDATE）防止并发预约导致超额
+     * 
+     * 并发控制策略：
+     * 1. 在事务中使用 SELECT FOR UPDATE 锁定相关预约记录
+     * 2. 检查名额是否充足
+     * 3. 如果充足则创建预约，否则抛出异常
+     * 4. 事务提交后释放锁
+     * 
+     * 这种方式可以有效防止以下场景：
+     * - 多个用户同时预约同一时段
+     * - 最后一个名额被多人同时抢占
+     * - 预约人数超过限额
+     */
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public void create(ReservationDTO dto, Long userId) {
         // 检查展览是否存在
         Exhibition exhibition = exhibitionMapper.selectById(dto.getExhibitionId());
         if (exhibition == null) {
             throw new BusinessException(ResultCode.EXHIBITION_NOT_FOUND);
         }
+        
+        // 检查参观日期是否为休息日
+        if (exhibitionService.isClosedDay(dto.getExhibitionId(), dto.getVisitDate())) {
+            throw new BusinessException(ResultCode.RESERVATION_CLOSED_DAY);
+        }
+        
         // 检查是否已预约
         Long existCount = reservationMapper.selectCount(
             new LambdaQueryWrapper<Reservation>()
@@ -88,12 +126,38 @@ public class ReservationServiceImpl implements ReservationService {
         if (existCount > 0) {
             throw new BusinessException(ResultCode.RESERVATION_EXISTS);
         }
-        // 检查名额
-        int reserved = reservationMapper.countReservedByDate(dto.getExhibitionId(), dto.getVisitDate());
+        
+        // 获取展览每日限额
         int dailyLimit = exhibition.getDailyLimit() != null ? exhibition.getDailyLimit() : Integer.MAX_VALUE;
-        if (reserved + dto.getVisitorCount() > dailyLimit) {
-            throw new BusinessException(ResultCode.RESERVATION_FULL);
+        
+        // 如果提供了参观时段，检查时段名额（使用行锁）
+        if (dto.getVisitTime() != null && !dto.getVisitTime().isEmpty()) {
+            // 计算每个时段的限额（平均分配）
+            int slotLimit = dailyLimit / DEFAULT_TIME_SLOTS.size();
+            
+            // 使用 SELECT FOR UPDATE 查询该时段已预约人数，锁定相关记录
+            // 这样可以防止其他事务同时读取和修改，确保数据一致性
+            int slotReserved = reservationMapper.countReservedByDateAndTimeWithLock(
+                dto.getExhibitionId(), 
+                dto.getVisitDate(), 
+                dto.getVisitTime()
+            );
+            
+            // 检查时段名额是否充足
+            if (slotReserved + dto.getVisitorCount() > slotLimit) {
+                throw new BusinessException(ResultCode.RESERVATION_TIME_SLOT_FULL);
+            }
+        } else {
+            // 如果没有提供时段，检查当日总名额（使用行锁）
+            int reserved = reservationMapper.countReservedByDateWithLock(
+                dto.getExhibitionId(), 
+                dto.getVisitDate()
+            );
+            if (reserved + dto.getVisitorCount() > dailyLimit) {
+                throw new BusinessException(ResultCode.RESERVATION_FULL);
+            }
         }
+        
         // 创建预约
         Reservation reservation = new Reservation();
         BeanUtils.copyProperties(dto, reservation);
@@ -160,6 +224,47 @@ public class ReservationServiceImpl implements ReservationService {
             result.add(dateInfo);
             current = current.plusDays(1);
         }
+        return result;
+    }
+
+    @Override
+    public List<AvailableTimeSlotVO> getAvailableSlots(Long exhibitionId, LocalDate visitDate) {
+        // 检查展览是否存在
+        Exhibition exhibition = exhibitionMapper.selectById(exhibitionId);
+        if (exhibition == null) {
+            throw new BusinessException(ResultCode.EXHIBITION_NOT_FOUND);
+        }
+
+        // 检查日期是否在展期内
+        if (visitDate.isBefore(exhibition.getStartDate()) || visitDate.isAfter(exhibition.getEndDate())) {
+            throw new BusinessException(ResultCode.BAD_REQUEST);
+        }
+
+        List<AvailableTimeSlotVO> result = new ArrayList<>();
+        
+        // 获取展览每日限额
+        int dailyLimit = exhibition.getDailyLimit() != null ? exhibition.getDailyLimit() : 1000;
+        
+        // 计算每个时段的限额（平均分配）
+        int slotLimit = dailyLimit / DEFAULT_TIME_SLOTS.size();
+        
+        // 遍历所有时段，计算每个时段的可用名额
+        for (String timeSlot : DEFAULT_TIME_SLOTS) {
+            AvailableTimeSlotVO vo = new AvailableTimeSlotVO();
+            vo.setTime(timeSlot);
+            vo.setMaxCapacity(slotLimit);
+            
+            // 查询该时段已预约人数
+            int currentCount = reservationMapper.countReservedByDateAndTime(exhibitionId, visitDate, timeSlot);
+            vo.setCurrentCount(currentCount);
+            
+            // 计算剩余名额并判断是否可预约
+            int remaining = slotLimit - currentCount;
+            vo.setAvailable(remaining > 0);
+            
+            result.add(vo);
+        }
+        
         return result;
     }
 

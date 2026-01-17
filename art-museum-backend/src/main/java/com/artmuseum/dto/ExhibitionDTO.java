@@ -33,4 +33,39 @@ public class ExhibitionDTO {
     private BigDecimal ticketPrice;
 
     private Integer status;
+
+    /**
+     * 每日开放时间
+     */
+    private String dailyOpenTime;
+
+    /**
+     * 休息日
+     */
+    private String closedDays;
+
+    /**
+     * 策展人
+     */
+    private String curator;
+
+    /**
+     * 策展人寄语
+     */
+    private String curatorNote;
+
+    /**
+     * 参观须知
+     */
+    private String visitNotice;
+
+    /**
+     * 展览主题
+     */
+    private String theme;
+
+    /**
+     * 展览亮点
+     */
+    private String highlights;
 }

@@ -26,11 +26,21 @@ public class ReservationVO {
 
     private LocalDate visitDate;
 
+    /**
+     * 参观时段
+     */
+    private String visitTime;
+
     private String visitorName;
 
     private String visitorPhone;
 
     private Integer visitorCount;
+
+    /**
+     * 预约备注
+     */
+    private String remarks;
 
     private Integer status;
 

@@ -29,26 +29,30 @@
           :min="minDate"
           :max="maxDate"
           required
-          class="w-full px-4 py-3 border border-gray-300 rounded-sm focus:outline-none focus:border-museum-gold transition-colors"
+          @blur="validateVisitDate"
+          class="w-full px-4 py-3 border rounded-sm focus:outline-none focus:border-museum-gold transition-colors"
+          :class="errors.visitDate ? 'border-red-500' : 'border-gray-300'"
         />
+        <p v-if="errors.visitDate" class="text-xs text-red-600 mt-1">{{ errors.visitDate }}</p>
       </div>
 
       <!-- 参观时段 -->
       <div>
-        <label class="block text-sm font-medium text-gray-700 mb-2">
+        <label class="block text-sm font-medium text-gray-700 mb-3">
           参观时段 <span class="text-red-500">*</span>
         </label>
-        <select
-          v-model="formData.visitTime"
-          required
-          class="w-full px-4 py-3 border border-gray-300 rounded-sm focus:outline-none focus:border-museum-gold transition-colors"
-        >
-          <option value="">请选择时段</option>
-          <option value="10:00-12:00">上午 10:00-12:00</option>
-          <option value="12:00-14:00">中午 12:00-14:00</option>
-          <option value="14:00-16:00">下午 14:00-16:00</option>
-          <option value="16:00-18:00">下午 16:00-18:00</option>
-        </select>
+        <TimeSlotSelector
+          v-if="formData.visitDate"
+          :exhibition-id="exhibition?.id"
+          :visit-date="formData.visitDate"
+          :selected-slot="formData.visitTime"
+          @select="handleSelectSlot"
+          @error="handleSlotError"
+        />
+        <p v-else class="text-sm text-gray-500 py-4 text-center bg-gray-50 rounded-sm">
+          请先选择参观日期
+        </p>
+        <p v-if="errors.visitTime" class="text-xs text-red-600 mt-1">{{ errors.visitTime }}</p>
       </div>
 
       <!-- 参观人数 -->
@@ -62,9 +66,12 @@
           min="1"
           max="10"
           required
-          class="w-full px-4 py-3 border border-gray-300 rounded-sm focus:outline-none focus:border-museum-gold transition-colors"
+          @blur="validateVisitorCount"
+          class="w-full px-4 py-3 border rounded-sm focus:outline-none focus:border-museum-gold transition-colors"
+          :class="errors.visitorCount ? 'border-red-500' : 'border-gray-300'"
         />
-        <p class="text-xs text-gray-500 mt-1">最多可预约10人</p>
+        <p v-if="errors.visitorCount" class="text-xs text-red-600 mt-1">{{ errors.visitorCount }}</p>
+        <p v-else class="text-xs text-gray-500 mt-1">最多可预约10人</p>
       </div>
 
       <!-- 联系电话 -->
@@ -78,8 +85,11 @@
           pattern="[0-9]{11}"
           required
           placeholder="请输入11位手机号码"
-          class="w-full px-4 py-3 border border-gray-300 rounded-sm focus:outline-none focus:border-museum-gold transition-colors"
+          @blur="validateContactPhone"
+          class="w-full px-4 py-3 border rounded-sm focus:outline-none focus:border-museum-gold transition-colors"
+          :class="errors.contactPhone ? 'border-red-500' : 'border-gray-300'"
         />
+        <p v-if="errors.contactPhone" class="text-xs text-red-600 mt-1">{{ errors.contactPhone }}</p>
       </div>
 
       <!-- 备注 -->
@@ -123,6 +133,7 @@
 import { ref, computed, watch } from 'vue'
 import { createReservation } from '@/api/reservation'
 import Modal from '@/components/common/Modal.vue'
+import TimeSlotSelector from './TimeSlotSelector.vue'
 import { toast } from '@/utils/dialog'
 
 const props = defineProps({
@@ -147,6 +158,93 @@ const formData = ref({
   remarks: ''
 })
 
+// 表单验证错误
+const errors = ref({
+  visitDate: '',
+  visitTime: '',
+  visitorCount: '',
+  contactPhone: ''
+})
+
+// 验证参观日期
+const validateVisitDate = () => {
+  if (!formData.value.visitDate) {
+    errors.value.visitDate = '请选择参观日期'
+    return false
+  }
+  
+  const visitDate = new Date(formData.value.visitDate)
+  const today = new Date()
+  today.setHours(0, 0, 0, 0)
+  
+  if (visitDate < today) {
+    errors.value.visitDate = '参观日期不能早于今天'
+    return false
+  }
+  
+  if (props.exhibition?.endDate) {
+    const endDate = new Date(props.exhibition.endDate)
+    if (visitDate > endDate) {
+      errors.value.visitDate = '参观日期不能晚于展览结束日期'
+      return false
+    }
+  }
+  
+  errors.value.visitDate = ''
+  return true
+}
+
+// 验证参观时段
+const validateVisitTime = () => {
+  if (!formData.value.visitTime) {
+    errors.value.visitTime = '请选择参观时段'
+    return false
+  }
+  errors.value.visitTime = ''
+  return true
+}
+
+// 验证参观人数
+const validateVisitorCount = () => {
+  if (!formData.value.visitorCount || formData.value.visitorCount < 1) {
+    errors.value.visitorCount = '参观人数至少为1人'
+    return false
+  }
+  if (formData.value.visitorCount > 10) {
+    errors.value.visitorCount = '参观人数最多为10人'
+    return false
+  }
+  errors.value.visitorCount = ''
+  return true
+}
+
+// 验证联系电话
+const validateContactPhone = () => {
+  if (!formData.value.contactPhone) {
+    errors.value.contactPhone = '请输入联系电话'
+    return false
+  }
+  
+  const phoneRegex = /^1[3-9]\d{9}$/
+  if (!phoneRegex.test(formData.value.contactPhone)) {
+    errors.value.contactPhone = '请输入正确的11位手机号码'
+    return false
+  }
+  
+  errors.value.contactPhone = ''
+  return true
+}
+
+// 验证整个表单
+const validateForm = () => {
+  const isDateValid = validateVisitDate()
+  const isTimeValid = validateVisitTime()
+  const isCountValid = validateVisitorCount()
+  const isPhoneValid = validateContactPhone()
+  
+  return isDateValid && isTimeValid && isCountValid && isPhoneValid
+}
+
 // 计算最小和最大日期
 const minDate = computed(() => {
   const today = new Date()
@@ -167,12 +265,29 @@ const resetForm = () => {
     contactPhone: '',
     remarks: ''
   }
+  errors.value = {
+    visitDate: '',
+    visitTime: '',
+    visitorCount: '',
+    contactPhone: ''
+  }
 }
 
 // 关闭模态框
 const closeModal = () => {
   emit('close')
   resetForm()
+}
+
+// 处理时段选择
+const handleSelectSlot = (time) => {
+  formData.value.visitTime = time
+  errors.value.visitTime = ''
+}
+
+// 处理时段加载错误
+const handleSlotError = (error) => {
+  console.error('时段加载错误:', error)
 }
 
 // 处理模态框关闭
@@ -184,6 +299,12 @@ const handleUpdateModelValue = (value) => {
 
 // 提交预约
 const handleSubmit = async () => {
+  // 验证表单
+  if (!validateForm()) {
+    toast.error('请检查表单填写是否正确')
+    return
+  }
+
   if (!props.exhibition?.id) return
 
   submitting.value = true
@@ -198,12 +319,13 @@ const handleSubmit = async () => {
     }
 
     await createReservation(data)
-    toast.success('预约成功！您可以在"我的预约"中查看详情。')
+    toast.success('预约成功！您可以在"我的预约"中查看详情。', 4000)
     emit('success')
     closeModal()
   } catch (error) {
     console.error('预约失败:', error)
-    toast.error('预约失败，请稍后重试')
+    const errorMsg = error.response?.data?.message || '预约失败，请稍后重试'
+    toast.error(errorMsg)
   } finally {
     submitting.value = false
   }

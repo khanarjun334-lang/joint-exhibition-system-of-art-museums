@@ -10,6 +10,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
 import java.util.List;
 
 /**
@@ -140,5 +141,24 @@ public class ExhibitionController {
                               @RequestParam(required = false) String rejectReason) {
         exhibitionService.audit(id, approved, rejectReason);
         return Result.success();
+    }
+
+    /**
+     * 增加浏览次数
+     */
+    @PostMapping("/{id}/view")
+    public Result<Integer> incrementViewCount(@PathVariable Long id) {
+        Integer viewCount = exhibitionService.incrementViewCount(id);
+        return Result.success(viewCount);
+    }
+
+    /**
+     * 检查指定日期是否为休息日
+     */
+    @GetMapping("/{id}/is-closed")
+    public Result<Boolean> isClosedDay(@PathVariable Long id, @RequestParam String visitDate) {
+        LocalDate date = LocalDate.parse(visitDate);
+        boolean isClosed = exhibitionService.isClosedDay(id, date);
+        return Result.success(isClosed);
     }
 }

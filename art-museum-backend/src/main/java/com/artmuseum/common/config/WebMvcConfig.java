@@ -8,6 +8,8 @@ import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
+import java.io.File;
+
 /**
  * Web MVC配置
  */
@@ -25,9 +27,24 @@ public class WebMvcConfig implements WebMvcConfigurer {
      */
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
-        // 映射上传文件目录
+        // 获取项目根目录的绝对路径
+        String projectPath = System.getProperty("user.dir");
+        // 如果当前目录已经是 art-museum-backend，就不再添加
+        String absoluteUploadPath;
+        if (projectPath.endsWith("art-museum-backend")) {
+            absoluteUploadPath = projectPath + File.separator + uploadPath;
+        } else {
+            absoluteUploadPath = projectPath + File.separator + "art-museum-backend" + File.separator + uploadPath;
+        }
+        
+        // 映射上传文件目录（确保路径以 file: 开头，以 / 结尾）
+        String resourceLocation = "file:" + absoluteUploadPath;
+        if (!resourceLocation.endsWith(File.separator)) {
+            resourceLocation += File.separator;
+        }
+        
         registry.addResourceHandler("/uploads/**")
-                .addResourceLocations("file:" + uploadPath);
+                .addResourceLocations(resourceLocation);
     }
 
     /**

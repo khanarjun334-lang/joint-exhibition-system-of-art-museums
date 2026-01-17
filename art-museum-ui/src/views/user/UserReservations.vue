@@ -97,6 +97,12 @@
               </p>
               <div class="flex items-center gap-3">
                 <button
+                  @click="viewDetail(reservation.id)"
+                  class="px-4 py-2 text-sm text-museum-900 hover:text-museum-gold font-medium transition-colors"
+                >
+                  查看详情
+                </button>
+                <button
                   v-if="reservation.status === 'PENDING' || reservation.status === 'CONFIRMED'"
                   @click="handleCancel(reservation.id)"
                   class="px-4 py-2 text-sm text-red-600 hover:text-red-700 font-medium transition-colors"
@@ -245,6 +251,10 @@ const viewExhibition = (exhibitionId) => {
   if (exhibitionId) {
     router.push(`/exhibitions/${exhibitionId}`)
   }
+}
+
+const viewDetail = (reservationId) => {
+  router.push(`/reservations/${reservationId}`)
 }
 
 const changePage = (newPage) => {

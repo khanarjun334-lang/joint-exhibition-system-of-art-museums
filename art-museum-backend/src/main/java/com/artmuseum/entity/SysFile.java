@@ -44,4 +44,7 @@ public class SysFile {
     /** 创建时间 */
     @TableField(fill = FieldFill.INSERT)
     private LocalDateTime createTime;
+
+    /** 是否临时文件：0-正式，1-临时 */
+    private Integer isTemp;
 }

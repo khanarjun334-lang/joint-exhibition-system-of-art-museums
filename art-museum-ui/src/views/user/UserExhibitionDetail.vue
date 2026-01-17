@@ -102,12 +102,23 @@
             </div>
 
             <!-- 策展人寄语 -->
-            <div v-if="currentExhibition.curatorNote" class="bg-white border border-gray-100 p-8 shadow-sm">
-              <h4 class="font-serif font-bold text-lg mb-4 text-museum-900">策展人寄语</h4>
-              <p class="text-gray-600 italic leading-relaxed text-sm">
-                "{{ currentExhibition.curatorNote }}"
-              </p>
-            </div>
+            <CuratorNote 
+              v-if="currentExhibition.curator || currentExhibition.curatorNote"
+              :curator="currentExhibition.curator"
+              :note="currentExhibition.curatorNote"
+            />
+            
+            <!-- 开放时间 -->
+            <ExhibitionOpenHours 
+              :open-time="currentExhibition.dailyOpenTime"
+              :closed-days="currentExhibition.closedDays"
+            />
+            
+            <!-- 参观须知 -->
+            <VisitNotice 
+              v-if="currentExhibition.visitNotice"
+              :notice="currentExhibition.visitNotice"
+            />
           </div>
 
           <!-- 主内容 -->
@@ -172,6 +183,9 @@ import { useUserExhibitionStore } from '@/stores/userExhibition'
 import { useUserStore } from '@/stores/user'
 import { ArrowLeft, Calendar, MapPin, Clock, Ticket } from 'lucide-vue-next'
 import ReservationModal from '@/components/user/ReservationModal.vue'
+import ExhibitionOpenHours from '@/components/user/ExhibitionOpenHours.vue'
+import VisitNotice from '@/components/user/VisitNotice.vue'
+import CuratorNote from '@/components/user/CuratorNote.vue'
 import { confirm } from '@/utils/dialog'
 
 const route = useRoute()

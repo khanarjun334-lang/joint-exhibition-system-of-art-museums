@@ -6,6 +6,7 @@ import com.artmuseum.dto.ReservationDTO;
 import com.artmuseum.dto.WaitlistDTO;
 import com.artmuseum.service.ReservationService;
 import com.artmuseum.service.WaitlistService;
+import com.artmuseum.vo.AvailableTimeSlotVO;
 import com.artmuseum.vo.ReservationVO;
 import com.artmuseum.vo.WaitlistVO;
 import com.baomidou.mybatisplus.core.metadata.IPage;
@@ -93,6 +94,17 @@ public class ReservationController {
     public Result<List<Map<String, Object>>> getAvailableDates(@PathVariable Long exhibitionId) {
         List<Map<String, Object>> dates = reservationService.getAvailableDates(exhibitionId);
         return Result.success(dates);
+    }
+
+    /**
+     * 获取可用时段
+     */
+    @GetMapping("/available-slots")
+    public Result<List<AvailableTimeSlotVO>> getAvailableSlots(
+            @RequestParam Long exhibitionId,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate visitDate) {
+        List<AvailableTimeSlotVO> slots = reservationService.getAvailableSlots(exhibitionId, visitDate);
+        return Result.success(slots);
     }
 
     /**
