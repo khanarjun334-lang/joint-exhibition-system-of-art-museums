@@ -3,6 +3,16 @@ import { getToken } from '@/utils/auth'
 
 const routes = [
   {
+    path: '/debug/router-test',
+    name: 'RouterTest',
+    component: () => import('@/views/debug/RouterTest.vue')
+  },
+  {
+    path: '/debug/exhibitions',
+    name: 'ExhibitionDebug',
+    component: () => import('@/views/debug/ExhibitionDebug.vue')
+  },
+  {
     path: '/login',
     name: 'Login',
     component: () => import('@/views/login/index.vue')
@@ -19,52 +29,42 @@ const routes = [
       {
         path: '',
         name: 'Home',
-        component: () => import('@/views/portal/Home.vue')
+        component: () => import('@/views/user/UserHome.vue')
       },
       {
         path: 'exhibitions',
         name: 'ExhibitionList',
-        component: () => import('@/views/portal/ExhibitionList.vue')
+        component: () => import('@/views/user/UserExhibitions.vue')
       },
       {
         path: 'exhibitions/:id',
         name: 'ExhibitionDetail',
-        component: () => import('@/views/portal/ExhibitionDetail.vue')
+        component: () => import('@/views/user/UserExhibitionDetail.vue')
       },
       {
         path: 'artworks',
         name: 'ArtworkList',
-        component: () => import('@/views/portal/ArtworkList.vue')
+        component: () => import('@/views/user/UserArtworks.vue')
       },
       {
         path: 'artworks/:id',
         name: 'ArtworkDetail',
-        component: () => import('@/views/portal/ArtworkDetail.vue')
-      },
-      {
-        path: 'artists',
-        name: 'ArtistList',
-        component: () => import('@/views/portal/ArtistList.vue')
-      },
-      {
-        path: 'artists/:id',
-        name: 'ArtistDetail',
-        component: () => import('@/views/portal/ArtistDetail.vue')
+        component: () => import('@/views/user/UserArtworkDetail.vue')
       },
       {
         path: 'museums',
         name: 'MuseumList',
-        component: () => import('@/views/portal/MuseumList.vue')
+        component: () => import('@/views/user/UserMuseums.vue')
       },
       {
         path: 'museums/:id',
         name: 'MuseumDetail',
-        component: () => import('@/views/portal/MuseumDetail.vue')
+        component: () => import('@/views/user/UserMuseumDetail.vue')
       },
       {
-        path: 'my-reservation',
-        name: 'MyReservation',
-        component: () => import('@/views/portal/MyReservation.vue'),
+        path: 'my-reservations',
+        name: 'MyReservations',
+        component: () => import('@/views/user/UserReservations.vue'),
         meta: { requiresAuth: true }
       }
     ]
@@ -155,6 +155,11 @@ router.beforeEach((to, from, next) => {
   } else {
     next()
   }
+})
+
+// 导航后滚动到页面顶部
+router.afterEach(() => {
+  window.scrollTo(0, 0)
 })
 
 export default router

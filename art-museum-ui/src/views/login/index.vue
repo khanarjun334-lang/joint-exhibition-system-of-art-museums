@@ -1,38 +1,65 @@
 <template>
-  <div class="login-page">
-    <div class="login-container">
-      <div class="login-left">
-        <div class="brand">
-          <icon-palette :size="48" />
-          <h1>艺术展览</h1>
-          <p>探索艺术之美，感受文化魅力</p>
+  <div class="min-h-screen bg-museum-50 flex items-center justify-center p-4">
+    <div class="w-full max-w-md">
+      <!-- Logo和标题 -->
+      <div class="text-center mb-8">
+        <div class="inline-flex items-center justify-center w-16 h-16 bg-museum-900 text-white text-3xl font-serif font-bold rounded-sm mb-4">
+          M
         </div>
+        <h1 class="text-3xl font-serif font-bold text-museum-900 mb-2">艺联</h1>
+        <p class="text-gray-600">探索艺术之美，感受文化魅力</p>
       </div>
-      <div class="login-right">
-        <a-card class="login-card">
-          <h2>欢迎登录</h2>
-          <a-form ref="formRef" :model="form" :rules="rules" layout="vertical" size="large">
-            <a-form-item field="username" label="用户名">
-              <a-input v-model="form.username" placeholder="请输入用户名">
-                <template #prefix><icon-user /></template>
-              </a-input>
-            </a-form-item>
-            <a-form-item field="password" label="密码">
-              <a-input-password v-model="form.password" placeholder="请输入密码">
-                <template #prefix><icon-lock /></template>
-              </a-input-password>
-            </a-form-item>
-            <a-form-item>
-              <a-button type="primary" long size="large" :loading="loading" @click="handleLogin">
-                登录
-              </a-button>
-            </a-form-item>
-          </a-form>
-          <div class="login-footer">
-            <a-link @click="$router.push('/register')">没有账号？立即注册</a-link>
-            <a-link @click="$router.push('/')">返回首页</a-link>
+
+      <!-- 登录表单 -->
+      <div class="bg-white rounded-sm shadow-lg p-8">
+        <h2 class="text-2xl font-serif font-bold text-museum-900 mb-6 text-center">欢迎登录</h2>
+        
+        <form @submit.prevent="handleLogin" class="space-y-6">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">用户名</label>
+            <input
+              v-model="form.username"
+              type="text"
+              required
+              placeholder="请输入用户名"
+              class="w-full px-4 py-3 border border-gray-300 rounded-sm focus:outline-none focus:border-museum-gold transition-colors"
+            />
           </div>
-        </a-card>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">密码</label>
+            <input
+              v-model="form.password"
+              type="password"
+              required
+              placeholder="请输入密码"
+              class="w-full px-4 py-3 border border-gray-300 rounded-sm focus:outline-none focus:border-museum-gold transition-colors"
+            />
+          </div>
+
+          <button
+            type="submit"
+            :disabled="loading"
+            class="w-full px-6 py-3 bg-museum-900 text-white rounded-sm hover:bg-museum-gold transition-colors font-bold uppercase tracking-widest text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            {{ loading ? '登录中...' : '登录' }}
+          </button>
+        </form>
+
+        <div class="mt-6 flex items-center justify-between text-sm">
+          <button
+            @click="$router.push('/register')"
+            class="text-museum-gold hover:text-museum-900 transition-colors"
+          >
+            没有账号？立即注册
+          </button>
+          <button
+            @click="$router.push('/')"
+            class="text-gray-600 hover:text-museum-900 transition-colors"
+          >
+            返回首页
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -42,11 +69,10 @@
 import { ref, reactive } from 'vue'
 import { useRouter } from 'vue-router'
 import { useUserStore } from '@/stores/user'
-import { Message } from '@arco-design/web-vue'
+import { toast } from '@/utils/dialog'
 
 const router = useRouter()
 const userStore = useUserStore()
-const formRef = ref()
 const loading = ref(false)
 
 const form = reactive({
@@ -54,98 +80,22 @@ const form = reactive({
   password: ''
 })
 
-const rules = {
-  username: [{ required: true, message: '请输入用户名' }],
-  password: [{ required: true, message: '请输入密码' }]
-}
-
 async function handleLogin() {
-  const valid = await formRef.value?.validate()
-  if (valid) return
+  if (!form.username || !form.password) {
+    toast.warning('请输入用户名和密码')
+    return
+  }
   
   loading.value = true
   try {
     await userStore.login(form)
-    Message.success('登录成功')
+    toast.success('登录成功')
     router.push('/')
-  } catch (e) {
-    // error handled by interceptor
+  } catch (error) {
+    console.error('登录失败:', error)
+    toast.error('登录失败，请检查用户名和密码')
   } finally {
     loading.value = false
   }
 }
 </script>
-
-<style scoped lang="scss">
-.login-page {
-  min-height: 100vh;
-  background: #f7f8fa;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.login-container {
-  display: flex;
-  width: 900px;
-  min-height: 500px;
-  background: #fff;
-  border-radius: 16px;
-  overflow: hidden;
-  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
-}
-
-.login-left {
-  width: 400px;
-  background: #1d2129;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 40px;
-
-  .brand {
-    text-align: center;
-    color: #fff;
-
-    h1 {
-      font-size: 32px;
-      font-weight: 700;
-      margin: 16px 0 8px;
-    }
-
-    p {
-      font-size: 14px;
-      color: rgba(255, 255, 255, 0.7);
-    }
-  }
-}
-
-.login-right {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 40px;
-}
-
-.login-card {
-  width: 100%;
-  max-width: 360px;
-  border: none;
-  box-shadow: none;
-
-  h2 {
-    font-size: 24px;
-    font-weight: 600;
-    color: #1d2129;
-    margin-bottom: 32px;
-    text-align: center;
-  }
-}
-
-.login-footer {
-  display: flex;
-  justify-content: space-between;
-  margin-top: 16px;
-}
-</style>

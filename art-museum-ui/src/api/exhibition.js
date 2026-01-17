@@ -49,3 +49,13 @@ export function auditExhibition(id, approved, rejectReason) {
     params: { approved, rejectReason } 
   })
 }
+
+// 用户端API - 获取所有展览列表
+export function getExhibitions(params) {
+  return request.get('/exhibitions/published', { params })
+}
+
+// 用户端API - 获取展览详情
+export function getExhibitionDetail(id) {
+  return request.get(`/exhibitions/${id}`)
+}

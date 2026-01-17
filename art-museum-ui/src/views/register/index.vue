@@ -1,60 +1,110 @@
 <template>
-  <div class="register-page">
-    <div class="register-container">
-      <div class="register-left">
-        <div class="brand">
-          <icon-palette :size="48" />
-          <h1>艺术展览</h1>
-          <p>加入我们，开启艺术之旅</p>
+  <div class="min-h-screen bg-museum-50 flex items-center justify-center p-4">
+    <div class="w-full max-w-md">
+      <!-- Logo和标题 -->
+      <div class="text-center mb-8">
+        <div class="inline-flex items-center justify-center w-16 h-16 bg-museum-900 text-white text-3xl font-serif font-bold rounded-sm mb-4">
+          M
         </div>
+        <h1 class="text-3xl font-serif font-bold text-museum-900 mb-2">艺联</h1>
+        <p class="text-gray-600">加入我们，开启艺术之旅</p>
       </div>
-      <div class="register-right">
-        <a-card class="register-card">
-          <h2>用户注册</h2>
-          <a-form ref="formRef" :model="form" :rules="rules" layout="vertical" size="large">
-            <a-form-item field="username" label="用户名">
-              <a-input v-model="form.username" placeholder="请输入用户名">
-                <template #prefix><icon-user /></template>
-              </a-input>
-            </a-form-item>
-            <a-form-item field="password" label="密码">
-              <a-input-password v-model="form.password" placeholder="请输入密码（至少6位）">
-                <template #prefix><icon-lock /></template>
-              </a-input-password>
-            </a-form-item>
-            <a-form-item field="confirmPassword" label="确认密码">
-              <a-input-password v-model="form.confirmPassword" placeholder="请再次输入密码">
-                <template #prefix><icon-lock /></template>
-              </a-input-password>
-            </a-form-item>
-            <a-form-item field="nickname" label="昵称">
-              <a-input v-model="form.nickname" placeholder="请输入昵称">
-                <template #prefix><icon-idcard /></template>
-              </a-input>
-            </a-form-item>
-            <a-row :gutter="16">
-              <a-col :span="12">
-                <a-form-item field="email" label="邮箱">
-                  <a-input v-model="form.email" placeholder="请输入邮箱" />
-                </a-form-item>
-              </a-col>
-              <a-col :span="12">
-                <a-form-item field="phone" label="手机号">
-                  <a-input v-model="form.phone" placeholder="请输入手机号" />
-                </a-form-item>
-              </a-col>
-            </a-row>
-            <a-form-item>
-              <a-button type="primary" long size="large" :loading="loading" @click="handleRegister">
-                注册
-              </a-button>
-            </a-form-item>
-          </a-form>
-          <div class="register-footer">
-            <a-link @click="$router.push('/login')">已有账号？立即登录</a-link>
-            <a-link @click="$router.push('/')">返回首页</a-link>
+
+      <!-- 注册表单 -->
+      <div class="bg-white rounded-sm shadow-lg p-8">
+        <h2 class="text-2xl font-serif font-bold text-museum-900 mb-6 text-center">用户注册</h2>
+        
+        <form @submit.prevent="handleRegister" class="space-y-4">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">用户名 *</label>
+            <input
+              v-model="form.username"
+              type="text"
+              required
+              placeholder="请输入用户名"
+              class="w-full px-4 py-3 border border-gray-300 rounded-sm focus:outline-none focus:border-museum-gold transition-colors"
+            />
           </div>
-        </a-card>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">密码 *</label>
+            <input
+              v-model="form.password"
+              type="password"
+              required
+              minlength="6"
+              placeholder="请输入密码（至少6位）"
+              class="w-full px-4 py-3 border border-gray-300 rounded-sm focus:outline-none focus:border-museum-gold transition-colors"
+            />
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">确认密码 *</label>
+            <input
+              v-model="form.confirmPassword"
+              type="password"
+              required
+              placeholder="请再次输入密码"
+              class="w-full px-4 py-3 border border-gray-300 rounded-sm focus:outline-none focus:border-museum-gold transition-colors"
+            />
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">昵称 *</label>
+            <input
+              v-model="form.nickname"
+              type="text"
+              required
+              placeholder="请输入昵称"
+              class="w-full px-4 py-3 border border-gray-300 rounded-sm focus:outline-none focus:border-museum-gold transition-colors"
+            />
+          </div>
+
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">邮箱</label>
+              <input
+                v-model="form.email"
+                type="email"
+                placeholder="请输入邮箱"
+                class="w-full px-4 py-3 border border-gray-300 rounded-sm focus:outline-none focus:border-museum-gold transition-colors"
+              />
+            </div>
+
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">手机号</label>
+              <input
+                v-model="form.phone"
+                type="tel"
+                placeholder="请输入手机号"
+                class="w-full px-4 py-3 border border-gray-300 rounded-sm focus:outline-none focus:border-museum-gold transition-colors"
+              />
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            :disabled="loading"
+            class="w-full px-6 py-3 bg-museum-900 text-white rounded-sm hover:bg-museum-gold transition-colors font-bold uppercase tracking-widest text-sm disabled:opacity-50 disabled:cursor-not-allowed mt-6"
+          >
+            {{ loading ? '注册中...' : '注册' }}
+          </button>
+        </form>
+
+        <div class="mt-6 flex items-center justify-between text-sm">
+          <button
+            @click="$router.push('/login')"
+            class="text-museum-gold hover:text-museum-900 transition-colors"
+          >
+            已有账号？立即登录
+          </button>
+          <button
+            @click="$router.push('/')"
+            class="text-gray-600 hover:text-museum-900 transition-colors"
+          >
+            返回首页
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -64,10 +114,9 @@
 import { ref, reactive } from 'vue'
 import { useRouter } from 'vue-router'
 import { register } from '@/api/auth'
-import { Message } from '@arco-design/web-vue'
+import { toast } from '@/utils/dialog'
 
 const router = useRouter()
-const formRef = ref()
 const loading = ref(false)
 
 const form = reactive({
@@ -79,114 +128,33 @@ const form = reactive({
   phone: ''
 })
 
-const validateConfirmPassword = (value, callback) => {
-  if (value !== form.password) {
-    callback('两次输入的密码不一致')
-  } else {
-    callback()
-  }
-}
-
-const rules = {
-  username: [{ required: true, message: '请输入用户名' }],
-  password: [
-    { required: true, message: '请输入密码' },
-    { minLength: 6, message: '密码长度不能少于6位' }
-  ],
-  confirmPassword: [
-    { required: true, message: '请确认密码' },
-    { validator: validateConfirmPassword }
-  ],
-  nickname: [{ required: true, message: '请输入昵称' }]
-}
-
 async function handleRegister() {
-  const valid = await formRef.value?.validate()
-  if (valid) return
+  // 验证
+  if (!form.username || !form.password || !form.confirmPassword || !form.nickname) {
+    toast.warning('请填写所有必填项')
+    return
+  }
+
+  if (form.password.length < 6) {
+    toast.warning('密码长度不能少于6位')
+    return
+  }
+
+  if (form.password !== form.confirmPassword) {
+    toast.error('两次输入的密码不一致')
+    return
+  }
   
   loading.value = true
   try {
     await register(form)
-    Message.success('注册成功，请登录')
+    toast.success('注册成功，请登录')
     router.push('/login')
-  } catch (e) {
-    // error handled by interceptor
+  } catch (error) {
+    console.error('注册失败:', error)
+    toast.error('注册失败，请稍后重试')
   } finally {
     loading.value = false
   }
 }
 </script>
-
-<style scoped lang="scss">
-.register-page {
-  min-height: 100vh;
-  background: #f7f8fa;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 40px 0;
-}
-
-.register-container {
-  display: flex;
-  width: 900px;
-  background: #fff;
-  border-radius: 16px;
-  overflow: hidden;
-  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
-}
-
-.register-left {
-  width: 360px;
-  background: #1d2129;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 40px;
-
-  .brand {
-    text-align: center;
-    color: #fff;
-
-    h1 {
-      font-size: 32px;
-      font-weight: 700;
-      margin: 16px 0 8px;
-    }
-
-    p {
-      font-size: 14px;
-      color: rgba(255, 255, 255, 0.7);
-    }
-  }
-}
-
-.register-right {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 40px;
-}
-
-.register-card {
-  width: 100%;
-  max-width: 400px;
-  border: none;
-  box-shadow: none;
-
-  h2 {
-    font-size: 24px;
-    font-weight: 600;
-    color: #1d2129;
-    margin-bottom: 24px;
-    text-align: center;
-  }
-}
-
-.register-footer {
-  display: flex;
-  justify-content: space-between;
-  margin-top: 16px;
-}
-</style>

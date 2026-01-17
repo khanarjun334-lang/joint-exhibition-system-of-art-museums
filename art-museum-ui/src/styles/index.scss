@@ -1,3 +1,11 @@
+// Tailwind CSS
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+// 博物馆主题
+@import './museum-theme.scss';
+
 * {
   margin: 0;
   padding: 0;
