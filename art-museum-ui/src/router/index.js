@@ -1,5 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import { getToken } from '@/utils/auth'
+import { getToken, getUser } from '@/utils/auth'
 
 const routes = [
   {
@@ -150,11 +150,31 @@ const router = createRouter({
 
 router.beforeEach((to, from, next) => {
   const token = getToken()
+  const user = getUser()
+  
+  // 检查是否需要登录
   if (to.meta.requiresAuth && !token) {
     next('/login')
-  } else {
-    next()
+    return
   }
+  
+  // 检查角色权限
+  if (to.path.startsWith('/admin')) {
+    // 访问后台管理系统，需要管理员权限
+    if (!token) {
+      next('/login')
+      return
+    }
+    
+    if (user && user.role !== 'ADMIN' && user.role !== 'MUSEUM_ADMIN') {
+      // 普通用户不能访问后台，跳转到前台首页
+      console.warn('普通用户尝试访问后台，已拦截')
+      next('/')
+      return
+    }
+  }
+  
+  next()
 })
 
 // 导航后滚动到页面顶部

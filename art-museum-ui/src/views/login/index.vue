@@ -90,7 +90,18 @@ async function handleLogin() {
   try {
     await userStore.login(form)
     toast.success('登录成功')
-    router.push('/')
+    
+    // 根据用户角色跳转到不同页面
+    const userRole = userStore.userInfo?.role
+    console.log('User role:', userRole)
+    
+    if (userRole === 'ADMIN' || userRole === 'MUSEUM_ADMIN') {
+      // 管理员和美术馆管理员跳转到后台管理系统
+      router.push('/admin/dashboard')
+    } else {
+      // 普通用户跳转到前台首页
+      router.push('/')
+    }
   } catch (error) {
     console.error('登录失败:', error)
     toast.error('登录失败，请检查用户名和密码')
