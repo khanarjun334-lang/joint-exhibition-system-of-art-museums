@@ -11,6 +11,10 @@ public class UserContext {
         USER_HOLDER.set(new UserInfo(userId, username, role));
     }
 
+    public static void set(Long userId, String username, String role, Long museumId) {
+        USER_HOLDER.set(new UserInfo(userId, username, role, museumId));
+    }
+
     public static UserInfo get() {
         return USER_HOLDER.get();
     }
@@ -30,6 +34,11 @@ public class UserContext {
         return userInfo != null ? userInfo.getRole() : null;
     }
 
+    public static Long getMuseumId() {
+        UserInfo userInfo = USER_HOLDER.get();
+        return userInfo != null ? userInfo.getMuseumId() : null;
+    }
+
     public static void clear() {
         USER_HOLDER.remove();
     }
@@ -38,11 +47,19 @@ public class UserContext {
         private Long userId;
         private String username;
         private String role;
+        private Long museumId;
 
         public UserInfo(Long userId, String username, String role) {
             this.userId = userId;
             this.username = username;
             this.role = role;
+        }
+
+        public UserInfo(Long userId, String username, String role, Long museumId) {
+            this.userId = userId;
+            this.username = username;
+            this.role = role;
+            this.museumId = museumId;
         }
 
         public Long getUserId() {
@@ -55,6 +72,14 @@ public class UserContext {
 
         public String getRole() {
             return role;
+        }
+
+        public Long getMuseumId() {
+            return museumId;
+        }
+
+        public void setMuseumId(Long museumId) {
+            this.museumId = museumId;
         }
     }
 }
