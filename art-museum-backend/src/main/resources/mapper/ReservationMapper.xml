@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.artmuseum.mapper.ReservationMapper">
+
+    <!-- 统计今日预约数（指定美术馆，通过展览关联） -->
+    <select id="countTodayByMuseum" resultType="java.lang.Long">
+        SELECT COUNT(*)
+        FROM biz_reservation r
+        INNER JOIN biz_exhibition e ON r.exhibition_id = e.id
+        WHERE e.museum_id = #{museumId}
+          AND DATE(r.visit_date) = CURDATE()
+    </select>
+
+    <!-- 统计今日签到数（指定美术馆，通过展览关联） -->
+    <select id="countTodayCheckInsByMuseum" resultType="java.lang.Long">
+        SELECT COUNT(*)
+        FROM biz_reservation r
+        INNER JOIN biz_exhibition e ON r.exhibition_id = e.id
+        WHERE e.museum_id = #{museumId}
+          AND r.status = 2
+          AND DATE(r.update_time) = CURDATE()
+    </select>
+
+    <!-- 获取近7日预约趋势（指定美术馆，通过展览关联） -->
+    <select id="getLast7DaysTrendByMuseum" resultType="com.artmuseum.vo.DailyTrend">
+        SELECT DATE(r.visit_date) as date, COUNT(*) as count
+        FROM biz_reservation r
+        INNER JOIN biz_exhibition e ON r.exhibition_id = e.id
+        WHERE e.museum_id = #{museumId}
+          AND r.visit_date >= DATE_SUB(CURDATE(), INTERVAL 6 DAY)
+          AND r.visit_date &lt;= CURDATE()
+        GROUP BY DATE(r.visit_date)
+        ORDER BY date ASC
+    </select>
+
+    <!-- 获取预约状态分布（指定美术馆，通过展览关联） -->
+    <select id="getStatusDistributionByMuseum" resultType="com.artmuseum.vo.StatusDistribution">
+        SELECT 
+            CASE r.status
+                WHEN 0 THEN '已取消'
+                WHEN 1 THEN '已预约'
+                WHEN 2 THEN '已签到'
+                ELSE '未知'
+            END as status,
+            COUNT(*) as count
+        FROM biz_reservation r
+        INNER JOIN biz_exhibition e ON r.exhibition_id = e.id
+        WHERE e.museum_id = #{museumId}
+        GROUP BY r.status
+        ORDER BY count DESC
+    </select>
+
+</mapper>

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.artmuseum.mapper.ExhibitionMapper">
+
+    <!-- 统计指定美术馆的展览数量 -->
+    <select id="countByMuseum" resultType="java.lang.Long">
+        SELECT COUNT(*)
+        FROM biz_exhibition
+        WHERE museum_id = #{museumId}
+    </select>
+
+    <!-- 统计指定美术馆进行中的展览数量 -->
+    <select id="countOngoingByMuseum" resultType="java.lang.Long">
+        SELECT COUNT(*)
+        FROM biz_exhibition
+        WHERE museum_id = #{museumId}
+          AND CURDATE() BETWEEN start_date AND end_date
+    </select>
+
+    <!-- 获取指定美术馆的展览状态分布 -->
+    <select id="getStatusDistributionByMuseum" resultType="com.artmuseum.vo.StatusDistribution">
+        SELECT status, COUNT(*) as count
+        FROM biz_exhibition
+        WHERE museum_id = #{museumId}
+        GROUP BY status
+        ORDER BY count DESC
+    </select>
+
+</mapper>

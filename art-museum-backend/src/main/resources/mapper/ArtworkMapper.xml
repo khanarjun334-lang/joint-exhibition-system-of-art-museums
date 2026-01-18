@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.artmuseum.mapper.ArtworkMapper">
+
+    <!-- 统计指定美术馆的艺术品数量 -->
+    <select id="countByMuseum" resultType="java.lang.Long">
+        SELECT COUNT(*)
+        FROM biz_artwork
+        WHERE museum_id = #{museumId}
+    </select>
+
+    <!-- 获取指定美术馆的艺术品分类分布 -->
+    <select id="getCategoryDistributionByMuseum" resultType="com.artmuseum.vo.CategoryDistribution">
+        SELECT category, COUNT(*) as count
+        FROM biz_artwork
+        WHERE museum_id = #{museumId}
+        GROUP BY category
+        ORDER BY count DESC
+    </select>
+
+</mapper>
