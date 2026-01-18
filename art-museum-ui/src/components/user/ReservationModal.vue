@@ -135,6 +135,9 @@ import { createReservation } from '@/api/reservation'
 import Modal from '@/components/common/Modal.vue'
 import TimeSlotSelector from './TimeSlotSelector.vue'
 import { toast } from '@/utils/dialog'
+import { useUserStore } from '@/stores/user'
+
+const userStore = useUserStore()
 
 const props = defineProps({
   isOpen: {
@@ -309,12 +312,16 @@ const handleSubmit = async () => {
 
   submitting.value = true
   try {
+    // 使用当前登录用户的用户名作为参观人姓名
+    const visitorName = userStore.userInfo?.username || userStore.userInfo?.name || '游客'
+    
     const data = {
       exhibitionId: props.exhibition.id,
       visitDate: formData.value.visitDate,
       visitTime: formData.value.visitTime,
       visitorCount: formData.value.visitorCount,
-      contactPhone: formData.value.contactPhone,
+      visitorName: visitorName, // 后端需要的字段
+      visitorPhone: formData.value.contactPhone, // 映射到后端字段
       remarks: formData.value.remarks
     }
 

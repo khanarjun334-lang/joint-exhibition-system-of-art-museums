@@ -81,7 +81,7 @@
                 <div>
                   <p class="text-xs text-gray-500 uppercase tracking-wider mb-1">联系电话</p>
                   <p class="text-sm font-medium text-museum-900">
-                    {{ reservation.contactPhone || '-' }}
+                    {{ reservation.visitorPhone || '-' }}
                   </p>
                 </div>
               </div>

@@ -47,4 +47,6 @@ public class ReservationVO {
     private String statusText;
 
     private LocalDateTime createTime;
+
+    private LocalDateTime updateTime;
 }

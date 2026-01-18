@@ -109,6 +109,15 @@ public class ReservationController {
     }
 
     /**
+     * 根据ID查询预约详情
+     */
+    @GetMapping("/{id}")
+    public Result<ReservationVO> getById(@PathVariable Long id) {
+        ReservationVO vo = reservationService.getById(id);
+        return Result.success(vo);
+    }
+
+    /**
      * 加入候补队列
      */
     @PostMapping("/waitlist")
