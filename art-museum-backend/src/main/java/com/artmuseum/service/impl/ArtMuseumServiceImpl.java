@@ -4,6 +4,7 @@ import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.json.JSONUtil;
 import com.artmuseum.common.exception.BusinessException;
 import com.artmuseum.common.result.ResultCode;
+import com.artmuseum.common.utils.DataScopeContext;
 import com.artmuseum.dto.ArtMuseumDTO;
 import com.artmuseum.entity.ArtMuseum;
 import com.artmuseum.mapper.ArtMuseumMapper;
@@ -91,6 +92,14 @@ public class ArtMuseumServiceImpl implements ArtMuseumService {
         ArtMuseum museum = artMuseumMapper.selectById(dto.getId());
         if (museum == null) {
             throw new BusinessException(ResultCode.MUSEUM_NOT_FOUND);
+        }
+
+        // 数据权限检查：美术馆管理员只能修改自己的美术馆
+        if (!DataScopeContext.isSkipFilter()) {
+            Long museumId = DataScopeContext.getMuseumId();
+            if (museumId != null && !museumId.equals(dto.getId())) {
+                throw new BusinessException(ResultCode.NO_PERMISSION);
+            }
         }
 
         // 检查名称是否被其他美术馆使用

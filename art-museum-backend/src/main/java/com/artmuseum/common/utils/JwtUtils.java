@@ -37,10 +37,20 @@ public class JwtUtils {
      * 生成Token
      */
     public String generateToken(Long userId, String username, String role) {
+        return generateToken(userId, username, role, null);
+    }
+
+    /**
+     * 生成Token（包含museumId）
+     */
+    public String generateToken(Long userId, String username, String role, Long museumId) {
         Map<String, Object> claims = new HashMap<>();
         claims.put("userId", userId);
         claims.put("username", username);
         claims.put("role", role);
+        if (museumId != null) {
+            claims.put("museumId", museumId);
+        }
 
         return Jwts.builder()
                 .setClaims(claims)
@@ -108,5 +118,23 @@ public class JwtUtils {
             return null;
         }
         return claims.get("role", String.class);
+    }
+
+    /**
+     * 从Token中获取美术馆ID
+     */
+    public Long getMuseumId(String token) {
+        Claims claims = parseToken(token);
+        if (claims == null) {
+            return null;
+        }
+        Object museumId = claims.get("museumId");
+        if (museumId == null) {
+            return null;
+        }
+        if (museumId instanceof Integer) {
+            return ((Integer) museumId).longValue();
+        }
+        return (Long) museumId;
     }
 }

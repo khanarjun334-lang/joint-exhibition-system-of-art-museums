@@ -2,6 +2,7 @@ package com.artmuseum.service.impl;
 
 import com.artmuseum.common.exception.BusinessException;
 import com.artmuseum.common.result.ResultCode;
+import com.artmuseum.common.utils.DataScopeContext;
 import com.artmuseum.dto.JointExhibitionDTO;
 import com.artmuseum.entity.ArtMuseum;
 import com.artmuseum.entity.JointExhibition;
@@ -43,6 +44,29 @@ public class JointExhibitionServiceImpl implements JointExhibitionService {
     public IPage<JointExhibitionVO> page(Integer pageNum, Integer pageSize, String name, Long museumId) {
         Page<JointExhibition> page = new Page<>(pageNum, pageSize);
         LambdaQueryWrapper<JointExhibition> wrapper = new LambdaQueryWrapper<>();
+        
+        // 应用数据范围过滤：美术馆管理员只能看到自己发起的或参与的联展
+        if (!DataScopeContext.isSkipFilter()) {
+            Long scopeMuseumId = DataScopeContext.getMuseumId();
+            if (scopeMuseumId != null) {
+                // 查询该美术馆参与的所有联展ID
+                List<JointExhibitionMember> members = memberMapper.selectList(
+                    new LambdaQueryWrapper<JointExhibitionMember>()
+                        .eq(JointExhibitionMember::getMuseumId, scopeMuseumId)
+                );
+                List<Long> jointExhibitionIds = members.stream()
+                    .map(JointExhibitionMember::getJointExhibitionId)
+                    .collect(java.util.stream.Collectors.toList());
+                
+                if (!jointExhibitionIds.isEmpty()) {
+                    wrapper.in(JointExhibition::getId, jointExhibitionIds);
+                } else {
+                    // 如果没有参与任何联展，返回空结果
+                    wrapper.eq(JointExhibition::getId, -1L);
+                }
+            }
+        }
+        
         if (StringUtils.hasText(name)) {
             wrapper.like(JointExhibition::getName, name);
         }
@@ -68,6 +92,14 @@ public class JointExhibitionServiceImpl implements JointExhibitionService {
     @Override
     @Transactional
     public void create(JointExhibitionDTO dto) {
+        // 自动设置initiatorMuseumId（美术馆管理员/员工）
+        if (!DataScopeContext.isSkipFilter()) {
+            Long museumId = DataScopeContext.getMuseumId();
+            if (museumId != null) {
+                dto.setInitiatorMuseumId(museumId);
+            }
+        }
+        
         JointExhibition joint = new JointExhibition();
         BeanUtils.copyProperties(dto, joint);
         joint.setStatus(0); // 筹备中

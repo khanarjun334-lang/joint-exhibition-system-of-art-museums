@@ -1,6 +1,8 @@
 package com.artmuseum.service;
 
-import java.util.Map;
+import com.artmuseum.vo.DashboardVO;
+import com.artmuseum.vo.ExhibitionStatsVO;
+import com.artmuseum.vo.ReservationStatsVO;
 
 /**
  * 统计服务接口
@@ -8,17 +10,17 @@ import java.util.Map;
 public interface StatisticsService {
 
     /**
-     * 获取仪表盘数据
+     * 获取仪表盘数据（根据用户角色自动过滤）
      */
-    Map<String, Object> getDashboard();
+    DashboardVO getDashboard();
 
     /**
-     * 获取展览统计
+     * 获取展览统计数据（根据用户角色自动过滤）
      */
-    Map<String, Object> getExhibitionStats();
+    ExhibitionStatsVO getExhibitionStats();
 
     /**
-     * 获取预约统计
+     * 获取预约统计数据（根据用户角色自动过滤）
      */
-    Map<String, Object> getReservationStats();
+    ReservationStatsVO getReservationStats();
 }

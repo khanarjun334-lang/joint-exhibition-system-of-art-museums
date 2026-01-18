@@ -1,9 +1,12 @@
 -- ============================================================
 -- 美术馆联合展览系统 - 完整建表脚本
 -- 版本: 2.0
--- 创建日期: 2026-01-17
--- 说明: 包含所有表结构定义、索引和约束
+-- 创建日期: 2026-01-18
+-- 说明: 包含所有表结构定义、索引、约束和数据修复
 -- ============================================================
+
+-- 删除已存在的数据库（谨慎使用）
+-- DROP DATABASE IF EXISTS art_museum;
 
 -- 创建数据库
 CREATE DATABASE IF NOT EXISTS art_museum DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
@@ -23,7 +26,7 @@ CREATE TABLE IF NOT EXISTS sys_user (
     phone VARCHAR(20) COMMENT '手机号',
     avatar VARCHAR(255) COMMENT '头像',
     role VARCHAR(20) DEFAULT 'USER' COMMENT '角色',
-    museum_id BIGINT COMMENT '所属美术馆ID',
+    museum_id BIGINT COMMENT '所属美术馆ID（主要美术馆，用于向后兼容）',
     status TINYINT DEFAULT 1 COMMENT '状态:0禁用1正常',
     create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
     update_time DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
@@ -32,6 +35,17 @@ CREATE TABLE IF NOT EXISTS sys_user (
     INDEX idx_role (role),
     INDEX idx_status (status)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='用户表';
+
+-- 用户美术馆关联表（支持一个用户管理多个美术馆）
+CREATE TABLE IF NOT EXISTS sys_user_museum (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    user_id BIGINT NOT NULL COMMENT '用户ID',
+    museum_id BIGINT NOT NULL COMMENT '美术馆ID',
+    create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY uk_user_museum (user_id, museum_id),
+    INDEX idx_user_id (user_id),
+    INDEX idx_museum_id (museum_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='用户美术馆关联表';
 
 -- 美术馆表
 CREATE TABLE IF NOT EXISTS biz_art_museum (
@@ -129,7 +143,6 @@ CREATE TABLE IF NOT EXISTS biz_museum_hall (
     description VARCHAR(500) COMMENT '展厅描述',
     status TINYINT DEFAULT 1 COMMENT '状态',
     create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
-    PRIMARY KEY (id),
     INDEX idx_museum_id (museum_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='展厅表';
 
@@ -215,7 +228,6 @@ CREATE TABLE IF NOT EXISTS biz_joint_exhibition_artwork (
     status TINYINT DEFAULT 0 COMMENT '状态(0待审核1已通过2已拒绝)',
     submit_time DATETIME COMMENT '提交时间',
     create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
-    PRIMARY KEY (id),
     INDEX idx_joint_exhibition_id (joint_exhibition_id),
     INDEX idx_artwork_id (artwork_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='联合展览艺术品表';
@@ -231,7 +243,6 @@ CREATE TABLE IF NOT EXISTS biz_joint_exhibition_settlement (
     status TINYINT DEFAULT 0 COMMENT '状态(0待结算1已结算)',
     settlement_time DATETIME COMMENT '结算时间',
     create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
-    PRIMARY KEY (id),
     INDEX idx_joint_exhibition_id (joint_exhibition_id),
     INDEX idx_museum_id (museum_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='联合展览结算表';
@@ -249,7 +260,6 @@ CREATE TABLE IF NOT EXISTS biz_artwork_loan (
     status TINYINT DEFAULT 1 COMMENT '状态(1借出中2已归还)',
     remark VARCHAR(500) COMMENT '备注',
     create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
-    PRIMARY KEY (id),
     INDEX idx_artwork_id (artwork_id),
     INDEX idx_from_museum_id (from_museum_id),
     INDEX idx_to_museum_id (to_museum_id)
@@ -287,7 +297,6 @@ CREATE TABLE IF NOT EXISTS biz_reservation_time_slot (
     used_quota INT DEFAULT 0 COMMENT '已用名额',
     status TINYINT DEFAULT 1 COMMENT '状态(0关闭1开放)',
     create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
-    PRIMARY KEY (id),
     INDEX idx_exhibition_date (exhibition_id, slot_date)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='预约时段表';
 
@@ -300,7 +309,6 @@ CREATE TABLE IF NOT EXISTS biz_reservation_waitlist (
     queue_number INT NOT NULL COMMENT '排队序号',
     status TINYINT DEFAULT 1 COMMENT '状态(0已取消1排队中2已转正3已过期)',
     create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
-    PRIMARY KEY (id),
     INDEX idx_user_id (user_id),
     INDEX idx_time_slot_id (time_slot_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='候补预约表';
@@ -339,7 +347,6 @@ CREATE TABLE IF NOT EXISTS cms_artwork_content (
     publish_time DATETIME COMMENT '发布时间',
     create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
     update_time DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    PRIMARY KEY (id),
     INDEX idx_artwork_id (artwork_id),
     INDEX idx_template_id (template_id),
     INDEX idx_published (published)
@@ -367,7 +374,6 @@ CREATE TABLE IF NOT EXISTS cms_news (
     create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
     update_time DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     deleted TINYINT DEFAULT 0,
-    PRIMARY KEY (id),
     INDEX idx_category (category),
     INDEX idx_status (status),
     INDEX idx_publish_time (publish_time),
@@ -398,7 +404,6 @@ CREATE TABLE IF NOT EXISTS cms_banner (
     create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
     update_time DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     deleted TINYINT DEFAULT 0,
-    PRIMARY KEY (id),
     INDEX idx_position (position),
     INDEX idx_status (status),
     INDEX idx_sort_order (sort_order)
@@ -433,7 +438,6 @@ CREATE TABLE IF NOT EXISTS sys_notification (
     is_read TINYINT DEFAULT 0 COMMENT '是否已读',
     read_time DATETIME COMMENT '阅读时间',
     create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
-    PRIMARY KEY (id),
     INDEX idx_user_id (user_id),
     INDEX idx_is_read (is_read)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='通知消息表';
@@ -452,7 +456,6 @@ CREATE TABLE IF NOT EXISTS sys_file (
     is_temp TINYINT DEFAULT 1 COMMENT '是否临时文件：0-正式，1-临时',
     create_by BIGINT COMMENT '上传人',
     create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
-    PRIMARY KEY (id),
     INDEX idx_temp_create (is_temp, create_time),
     INDEX idx_create_by (create_by)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='文件表';
@@ -466,9 +469,50 @@ CREATE TABLE IF NOT EXISTS sys_config (
     description VARCHAR(255) COMMENT '配置描述',
     create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
     update_time DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    PRIMARY KEY (id),
     UNIQUE KEY uk_config_key (config_key)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='系统配置表';
+
+-- 复合索引：展览ID + 状态
+-- 用于按展览查询预约状态分布
+CREATE INDEX IF NOT EXISTS idx_reservation_exhibition_status ON biz_reservation(exhibition_id, status);
+
+-- 复合索引：状态 + 更新时间
+-- 用于查询今日签到数（status=2 且 update_time 为今日）
+CREATE INDEX IF NOT EXISTS idx_reservation_status_update ON biz_reservation(status, update_time);
+
+-- ============================================================
+-- 第四部分：性能优化索引
+-- ============================================================
+
+-- biz_artwork 表额外索引
+-- 复合索引：美术馆ID + 分类
+-- 用于按美术馆查询分类分布
+CREATE INDEX IF NOT EXISTS idx_artwork_museum_category ON biz_artwork(museum_id, category_id);
+
+-- biz_exhibition 表额外索引
+-- 复合索引：美术馆ID + 状态
+-- 用于按美术馆查询展览状态分布
+CREATE INDEX IF NOT EXISTS idx_exhibition_museum_status ON biz_exhibition(museum_id, status);
+
+-- 复合索引：美术馆ID + 日期范围
+-- 用于按美术馆查询进行中的展览
+CREATE INDEX IF NOT EXISTS idx_exhibition_museum_dates ON biz_exhibition(museum_id, start_date, end_date);
+
+-- ============================================================
+-- 第五部分：数据初始化和修复
+-- ============================================================
+
+-- 从现有用户数据中迁移关联关系（如果sys_user_museum表为空）
+INSERT IGNORE INTO sys_user_museum (user_id, museum_id)
+SELECT id, museum_id 
+FROM sys_user 
+WHERE museum_id IS NOT NULL 
+  AND role IN ('MUSEUM_ADMIN', 'MUSEUM_STAFF')
+  AND NOT EXISTS (
+    SELECT 1 FROM sys_user_museum 
+    WHERE sys_user_museum.user_id = sys_user.id 
+      AND sys_user_museum.museum_id = sys_user.museum_id
+  );
 
 -- ============================================================
 -- 执行说明
@@ -486,4 +530,21 @@ CREATE TABLE IF NOT EXISTS sys_config (
 --    DROP DATABASE IF EXISTS art_museum;
 --
 -- 4. 测试数据请执行 02_test_data.sql
+--
+-- 5. 本脚本包含以下内容：
+--    - 数据库创建
+--    - 所有表结构定义
+--    - 基础索引
+--    - 性能优化索引
+--    - 数据迁移和修复
+--
+-- 6. 索引说明：
+--    - 使用 CREATE INDEX IF NOT EXISTS 语法，可安全重复执行
+--    - 建议在数据量较大时，在业务低峰期执行
+--    - 执行后可使用 EXPLAIN 分析查询计划验证索引效果
+--
+-- 7. 验证索引示例：
+--    EXPLAIN SELECT COUNT(*) FROM biz_artwork WHERE museum_id = 1;
+--    EXPLAIN SELECT COUNT(*) FROM biz_exhibition WHERE museum_id = 1 AND CURDATE() BETWEEN start_date AND end_date;
+--    EXPLAIN SELECT COUNT(*) FROM biz_reservation r INNER JOIN biz_exhibition e ON r.exhibition_id = e.id WHERE e.museum_id = 1;
 -- ============================================================

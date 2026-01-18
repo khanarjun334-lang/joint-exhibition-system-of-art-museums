@@ -1,5 +1,6 @@
 package com.artmuseum.service.impl;
 
+import com.artmuseum.common.utils.DataScopeContext;
 import com.artmuseum.dto.ArtworkContentDTO;
 import com.artmuseum.entity.Artist;
 import com.artmuseum.entity.Artwork;
@@ -19,6 +20,7 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Service
 public class ArtworkContentServiceImpl extends ServiceImpl<ArtworkContentMapper, ArtworkContent> implements ArtworkContentService {
@@ -36,6 +38,26 @@ public class ArtworkContentServiceImpl extends ServiceImpl<ArtworkContentMapper,
     public IPage<ArtworkContentVO> page(Integer pageNum, Integer pageSize, Long artworkId, Integer published) {
         Page<ArtworkContent> page = new Page<>(pageNum, pageSize);
         LambdaQueryWrapper<ArtworkContent> wrapper = new LambdaQueryWrapper<>();
+        
+        // 应用数据范围过滤（通过artworkId关联）
+        if (!DataScopeContext.isSkipFilter()) {
+            Long museumId = DataScopeContext.getMuseumId();
+            if (museumId != null) {
+                // 查询本馆的艺术品ID列表
+                LambdaQueryWrapper<Artwork> artworkWrapper = new LambdaQueryWrapper<>();
+                artworkWrapper.eq(Artwork::getMuseumId, museumId);
+                artworkWrapper.select(Artwork::getId);
+                List<Artwork> artworks = artworkMapper.selectList(artworkWrapper);
+                List<Long> artworkIds = artworks.stream().map(Artwork::getId).collect(java.util.stream.Collectors.toList());
+                if (!artworkIds.isEmpty()) {
+                    wrapper.in(ArtworkContent::getArtworkId, artworkIds);
+                } else {
+                    // 如果没有艺术品，返回空结果
+                    wrapper.eq(ArtworkContent::getArtworkId, -1L);
+                }
+            }
+        }
+        
         if (artworkId != null) {
             wrapper.eq(ArtworkContent::getArtworkId, artworkId);
         }

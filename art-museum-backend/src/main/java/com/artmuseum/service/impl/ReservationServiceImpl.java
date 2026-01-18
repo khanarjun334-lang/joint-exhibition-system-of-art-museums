@@ -2,6 +2,7 @@ package com.artmuseum.service.impl;
 
 import com.artmuseum.common.exception.BusinessException;
 import com.artmuseum.common.result.ResultCode;
+import com.artmuseum.common.utils.DataScopeContext;
 import com.artmuseum.dto.ReservationDTO;
 import com.artmuseum.entity.ArtMuseum;
 import com.artmuseum.entity.Exhibition;
@@ -61,6 +62,26 @@ public class ReservationServiceImpl implements ReservationService {
     public IPage<ReservationVO> page(Integer pageNum, Integer pageSize, Long exhibitionId, LocalDate startDate, LocalDate endDate, Integer status) {
         Page<Reservation> page = new Page<>(pageNum, pageSize);
         LambdaQueryWrapper<Reservation> wrapper = new LambdaQueryWrapper<>();
+        
+        // 应用数据范围过滤：美术馆管理员/员工只能看本馆展览的预约
+        if (!DataScopeContext.isSkipFilter()) {
+            Long museumId = DataScopeContext.getMuseumId();
+            if (museumId != null) {
+                // 查询本馆的所有展览ID
+                List<Exhibition> exhibitions = exhibitionMapper.selectList(
+                    new LambdaQueryWrapper<Exhibition>().eq(Exhibition::getMuseumId, museumId)
+                );
+                if (exhibitions.isEmpty()) {
+                    // 如果没有展览，返回空结果
+                    return new Page<>(pageNum, pageSize);
+                }
+                List<Long> exhibitionIds = exhibitions.stream()
+                    .map(Exhibition::getId)
+                    .collect(java.util.stream.Collectors.toList());
+                wrapper.in(Reservation::getExhibitionId, exhibitionIds);
+            }
+        }
+        
         if (exhibitionId != null) {
             wrapper.eq(Reservation::getExhibitionId, exhibitionId);
         }

@@ -1,3 +1,4 @@
+E:\javaProject\joint-exhibition-system-of-art-museums\art-museum-backend\src\main\java\com\artmuseum\common\constant\UserRole.java
 E:\javaProject\joint-exhibition-system-of-art-museums\art-museum-backend\src\main\java\com\artmuseum\entity\JointExhibitionMember.java
 E:\javaProject\joint-exhibition-system-of-art-museums\art-museum-backend\src\main\java\com\artmuseum\mapper\ArtistMapper.java
 E:\javaProject\joint-exhibition-system-of-art-museums\art-museum-backend\src\main\java\com\artmuseum\vo\WaitlistVO.java
@@ -7,9 +8,11 @@ E:\javaProject\joint-exhibition-system-of-art-museums\art-museum-backend\src\mai
 E:\javaProject\joint-exhibition-system-of-art-museums\art-museum-backend\src\main\java\com\artmuseum\entity\MuseumHall.java
 E:\javaProject\joint-exhibition-system-of-art-museums\art-museum-backend\src\main\java\com\artmuseum\entity\SysFile.java
 E:\javaProject\joint-exhibition-system-of-art-museums\art-museum-backend\src\main\java\com\artmuseum\service\impl\PageTemplateServiceImpl.java
+E:\javaProject\joint-exhibition-system-of-art-museums\art-museum-backend\src\main\java\com\artmuseum\vo\DailyTrend.java
 E:\javaProject\joint-exhibition-system-of-art-museums\art-museum-backend\src\main\java\com\artmuseum\dto\ExhibitionDTO.java
 E:\javaProject\joint-exhibition-system-of-art-museums\art-museum-backend\src\main\java\com\artmuseum\service\SysFileService.java
 E:\javaProject\joint-exhibition-system-of-art-museums\art-museum-backend\src\main\java\com\artmuseum\config\AdminInitializer.java
+E:\javaProject\joint-exhibition-system-of-art-museums\art-museum-backend\src\main\java\com\artmuseum\vo\ReservationStatsVO.java
 E:\javaProject\joint-exhibition-system-of-art-museums\art-museum-backend\src\main\java\com\artmuseum\entity\OperationLog.java
 E:\javaProject\joint-exhibition-system-of-art-museums\art-museum-backend\src\main\java\com\artmuseum\common\result\ResultCode.java
 E:\javaProject\joint-exhibition-system-of-art-museums\art-museum-backend\src\main\java\com\artmuseum\entity\ArtworkContent.java
@@ -22,6 +25,7 @@ E:\javaProject\joint-exhibition-system-of-art-museums\art-museum-backend\src\mai
 E:\javaProject\joint-exhibition-system-of-art-museums\art-museum-backend\src\main\java\com\artmuseum\service\impl\TimeSlotServiceImpl.java
 E:\javaProject\joint-exhibition-system-of-art-museums\art-museum-backend\src\main\java\com\artmuseum\vo\BannerVO.java
 E:\javaProject\joint-exhibition-system-of-art-museums\art-museum-backend\src\main\java\com\artmuseum\service\NewsService.java
+E:\javaProject\joint-exhibition-system-of-art-museums\art-museum-backend\src\main\java\com\artmuseum\vo\ExhibitionStatsVO.java
 E:\javaProject\joint-exhibition-system-of-art-museums\art-museum-backend\src\main\java\com\artmuseum\service\impl\ExhibitionServiceImpl.java
 E:\javaProject\joint-exhibition-system-of-art-museums\art-museum-backend\src\main\java\com\artmuseum\common\config\WebMvcConfig.java
 E:\javaProject\joint-exhibition-system-of-art-museums\art-museum-backend\src\main\java\com\artmuseum\mapper\SysFileMapper.java
@@ -34,6 +38,7 @@ E:\javaProject\joint-exhibition-system-of-art-museums\art-museum-backend\src\mai
 E:\javaProject\joint-exhibition-system-of-art-museums\art-museum-backend\src\main\java\com\artmuseum\mapper\ReservationTimeSlotMapper.java
 E:\javaProject\joint-exhibition-system-of-art-museums\art-museum-backend\src\main\java\com\artmuseum\mapper\ReservationWaitlistMapper.java
 E:\javaProject\joint-exhibition-system-of-art-museums\art-museum-backend\src\main\java\com\artmuseum\service\impl\ArtworkContentServiceImpl.java
+E:\javaProject\joint-exhibition-system-of-art-museums\art-museum-backend\src\main\java\com\artmuseum\vo\CategoryDistribution.java
 E:\javaProject\joint-exhibition-system-of-art-museums\art-museum-backend\src\main\java\com\artmuseum\controller\TimeSlotController.java
 E:\javaProject\joint-exhibition-system-of-art-museums\art-museum-backend\src\main\java\com\artmuseum\common\aspect\LogAspect.java
 E:\javaProject\joint-exhibition-system-of-art-museums\art-museum-backend\src\main\java\com\artmuseum\vo\LoginVO.java
@@ -96,6 +101,7 @@ E:\javaProject\joint-exhibition-system-of-art-museums\art-museum-backend\src\mai
 E:\javaProject\joint-exhibition-system-of-art-museums\art-museum-backend\src\main\java\com\artmuseum\dto\PageTemplateDTO.java
 E:\javaProject\joint-exhibition-system-of-art-museums\art-museum-backend\src\main\java\com\artmuseum\service\ArtistService.java
 E:\javaProject\joint-exhibition-system-of-art-museums\art-museum-backend\src\main\java\com\artmuseum\entity\User.java
+E:\javaProject\joint-exhibition-system-of-art-museums\art-museum-backend\src\main\java\com\artmuseum\vo\StatusDistribution.java
 E:\javaProject\joint-exhibition-system-of-art-museums\art-museum-backend\src\main\java\com\artmuseum\dto\ArtMuseumDTO.java
 E:\javaProject\joint-exhibition-system-of-art-museums\art-museum-backend\src\main\java\com\artmuseum\mapper\NewsMapper.java
 E:\javaProject\joint-exhibition-system-of-art-museums\art-museum-backend\src\main\java\com\artmuseum\service\JointExhibitionArtworkService.java
@@ -113,11 +119,14 @@ E:\javaProject\joint-exhibition-system-of-art-museums\art-museum-backend\src\mai
 E:\javaProject\joint-exhibition-system-of-art-museums\art-museum-backend\src\main\java\com\artmuseum\entity\ReservationTimeSlot.java
 E:\javaProject\joint-exhibition-system-of-art-museums\art-museum-backend\src\main\java\com\artmuseum\service\impl\NewsServiceImpl.java
 E:\javaProject\joint-exhibition-system-of-art-museums\art-museum-backend\src\main\java\com\artmuseum\controller\ArtistController.java
+E:\javaProject\joint-exhibition-system-of-art-museums\art-museum-backend\src\main\java\com\artmuseum\common\utils\DataScopeContext.java
 E:\javaProject\joint-exhibition-system-of-art-museums\art-museum-backend\src\main\java\com\artmuseum\controller\NotificationController.java
 E:\javaProject\joint-exhibition-system-of-art-museums\art-museum-backend\src\main\java\com\artmuseum\dto\ArtistDTO.java
 E:\javaProject\joint-exhibition-system-of-art-museums\art-museum-backend\src\main\java\com\artmuseum\service\impl\ReservationServiceImpl.java
 E:\javaProject\joint-exhibition-system-of-art-museums\art-museum-backend\src\main\java\com\artmuseum\controller\JointExhibitionController.java
+E:\javaProject\joint-exhibition-system-of-art-museums\art-museum-backend\src\main\java\com\artmuseum\common\exception\AuthenticationException.java
 E:\javaProject\joint-exhibition-system-of-art-museums\art-museum-backend\src\main\java\com\artmuseum\dto\JointExhibitionArtworkDTO.java
+E:\javaProject\joint-exhibition-system-of-art-museums\art-museum-backend\src\main\java\com\artmuseum\vo\DashboardVO.java
 E:\javaProject\joint-exhibition-system-of-art-museums\art-museum-backend\src\main\java\com\artmuseum\entity\ReservationWaitlist.java
 E:\javaProject\joint-exhibition-system-of-art-museums\art-museum-backend\src\main\java\com\artmuseum\mapper\JointExhibitionMapper.java
 E:\javaProject\joint-exhibition-system-of-art-museums\art-museum-backend\src\main\java\com\artmuseum\service\StatisticsService.java
@@ -132,6 +141,7 @@ E:\javaProject\joint-exhibition-system-of-art-museums\art-museum-backend\src\mai
 E:\javaProject\joint-exhibition-system-of-art-museums\art-museum-backend\src\main\java\com\artmuseum\vo\TimeSlotVO.java
 E:\javaProject\joint-exhibition-system-of-art-museums\art-museum-backend\src\main\java\com\artmuseum\common\utils\UserContext.java
 E:\javaProject\joint-exhibition-system-of-art-museums\art-museum-backend\src\main\java\com\artmuseum\entity\News.java
+E:\javaProject\joint-exhibition-system-of-art-museums\art-museum-backend\src\main\java\com\artmuseum\common\aspect\DataScopeAspect.java
 E:\javaProject\joint-exhibition-system-of-art-museums\art-museum-backend\src\main\java\com\artmuseum\entity\Banner.java
 E:\javaProject\joint-exhibition-system-of-art-museums\art-museum-backend\src\main\java\com\artmuseum\mapper\ExhibitionArtworkMapper.java
 E:\javaProject\joint-exhibition-system-of-art-museums\art-museum-backend\src\main\java\com\artmuseum\service\ExhibitionService.java
@@ -147,6 +157,7 @@ E:\javaProject\joint-exhibition-system-of-art-museums\art-museum-backend\src\mai
 E:\javaProject\joint-exhibition-system-of-art-museums\art-museum-backend\src\main\java\com\artmuseum\service\ArtMuseumService.java
 E:\javaProject\joint-exhibition-system-of-art-museums\art-museum-backend\src\main\java\com\artmuseum\service\impl\ArtworkServiceImpl.java
 E:\javaProject\joint-exhibition-system-of-art-museums\art-museum-backend\src\main\java\com\artmuseum\service\JointExhibitionSettlementService.java
+E:\javaProject\joint-exhibition-system-of-art-museums\art-museum-backend\src\main\java\com\artmuseum\common\handler\MyMetaObjectHandler.java
 E:\javaProject\joint-exhibition-system-of-art-museums\art-museum-backend\src\main\java\com\artmuseum\entity\SysConfig.java
 E:\javaProject\joint-exhibition-system-of-art-museums\art-museum-backend\src\main\java\com\artmuseum\mapper\ArtworkLoanMapper.java
 E:\javaProject\joint-exhibition-system-of-art-museums\art-museum-backend\src\main\java\com\artmuseum\common\config\MyBatisPlusConfig.java

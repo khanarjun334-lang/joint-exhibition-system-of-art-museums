@@ -3,6 +3,7 @@ package com.artmuseum.service.impl;
 import cn.hutool.json.JSONUtil;
 import com.artmuseum.common.exception.BusinessException;
 import com.artmuseum.common.result.ResultCode;
+import com.artmuseum.common.utils.DataScopeContext;
 import com.artmuseum.dto.ArtworkDTO;
 import com.artmuseum.entity.Artwork;
 import com.artmuseum.entity.ArtMuseum;
@@ -50,6 +51,15 @@ public class ArtworkServiceImpl implements ArtworkService {
     public IPage<ArtworkVO> page(Integer pageNum, Integer pageSize, String name, Long museumId, Long categoryId) {
         Page<Artwork> page = new Page<>(pageNum, pageSize);
         LambdaQueryWrapper<Artwork> wrapper = new LambdaQueryWrapper<>();
+        
+        // 应用数据范围过滤
+        if (!DataScopeContext.isSkipFilter()) {
+            Long scopeMuseumId = DataScopeContext.getMuseumId();
+            if (scopeMuseumId != null) {
+                wrapper.eq(Artwork::getMuseumId, scopeMuseumId);
+            }
+        }
+        
         if (StringUtils.hasText(name)) {
             wrapper.like(Artwork::getName, name);
         }
@@ -111,6 +121,14 @@ public class ArtworkServiceImpl implements ArtworkService {
     @Override
     @Transactional
     public void create(ArtworkDTO dto) {
+        // 自动设置museumId（美术馆管理员/员工）
+        if (!DataScopeContext.isSkipFilter()) {
+            Long museumId = DataScopeContext.getMuseumId();
+            if (museumId != null) {
+                dto.setMuseumId(museumId);
+            }
+        }
+        
         Artwork artwork = new Artwork();
         BeanUtils.copyProperties(dto, artwork);
         artwork.setViewCount(0);
@@ -130,6 +148,15 @@ public class ArtworkServiceImpl implements ArtworkService {
         if (artwork == null) {
             throw new BusinessException(ResultCode.ARTWORK_NOT_FOUND);
         }
+        
+        // 数据权限检查：美术馆管理员/员工只能修改本馆艺术品
+        if (!DataScopeContext.isSkipFilter()) {
+            Long museumId = DataScopeContext.getMuseumId();
+            if (museumId != null && !museumId.equals(artwork.getMuseumId())) {
+                throw new BusinessException(ResultCode.NO_PERMISSION);
+            }
+        }
+        
         BeanUtils.copyProperties(dto, artwork);
         artworkMapper.updateById(artwork);
         
@@ -173,6 +200,15 @@ public class ArtworkServiceImpl implements ArtworkService {
         if (artwork == null) {
             throw new BusinessException(ResultCode.ARTWORK_NOT_FOUND);
         }
+        
+        // 数据权限检查：美术馆管理员/员工只能删除本馆艺术品
+        if (!DataScopeContext.isSkipFilter()) {
+            Long museumId = DataScopeContext.getMuseumId();
+            if (museumId != null && !museumId.equals(artwork.getMuseumId())) {
+                throw new BusinessException(ResultCode.NO_PERMISSION);
+            }
+        }
+        
         // 检查是否被展览引用
         int count = artworkMapper.countExhibitionByArtworkId(id);
         if (count > 0) {

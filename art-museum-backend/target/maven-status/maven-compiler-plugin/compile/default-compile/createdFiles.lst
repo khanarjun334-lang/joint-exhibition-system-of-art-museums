@@ -8,6 +8,7 @@ com\artmuseum\service\impl\JointExhibitionSettlementServiceImpl.class
 com\artmuseum\common\utils\FileUtils.class
 com\artmuseum\service\impl\ReservationServiceImpl.class
 com\artmuseum\mapper\MuseumHallMapper.class
+com\artmuseum\common\handler\MyMetaObjectHandler.class
 com\artmuseum\service\SysConfigService.class
 com\artmuseum\service\impl\OperationLogServiceImpl.class
 com\artmuseum\service\impl\JointExhibitionArtworkServiceImpl.class
@@ -38,6 +39,7 @@ com\artmuseum\vo\LoginVO.class
 com\artmuseum\service\impl\SysFileServiceImpl.class
 com\artmuseum\service\ExhibitionService.class
 com\artmuseum\service\MuseumHallService.class
+com\artmuseum\common\aspect\DataScopeAspect.class
 com\artmuseum\controller\CategoryController.class
 com\artmuseum\entity\SysConfig.class
 com\artmuseum\entity\ReservationTimeSlot.class
@@ -48,6 +50,7 @@ com\artmuseum\service\impl\FileServiceImpl.class
 com\artmuseum\service\NewsService.class
 com\artmuseum\entity\JointExhibitionArtwork.class
 com\artmuseum\dto\WaitlistDTO.class
+com\artmuseum\vo\StatusDistribution.class
 com\artmuseum\service\impl\BannerServiceImpl.class
 com\artmuseum\service\impl\ExhibitionServiceImpl$1.class
 com\artmuseum\mapper\ArtistMapper.class
@@ -65,6 +68,7 @@ com\artmuseum\dto\ExhibitionDTO.class
 com\artmuseum\service\StatisticsService.class
 com\artmuseum\mapper\NewsMapper.class
 com\artmuseum\vo\MuseumHallVO.class
+com\artmuseum\vo\ReservationStatsVO.class
 com\artmuseum\mapper\JointExhibitionArtworkMapper.class
 com\artmuseum\controller\ArtMuseumController.class
 com\artmuseum\dto\TimeSlotDTO.class
@@ -98,9 +102,11 @@ com\artmuseum\service\UserService.class
 com\artmuseum\mapper\JointExhibitionMemberMapper.class
 com\artmuseum\service\ArtMuseumService.class
 com\artmuseum\dto\ArtMuseumDTO.class
+com\artmuseum\common\utils\DataScopeContext.class
 com\artmuseum\entity\PageTemplate.class
 com\artmuseum\service\impl\StatisticsServiceImpl.class
 com\artmuseum\entity\ArtworkContent.class
+com\artmuseum\vo\DashboardVO.class
 com\artmuseum\common\config\CorsConfig.class
 com\artmuseum\common\interceptor\AuthInterceptor.class
 com\artmuseum\controller\ReservationController.class
@@ -109,6 +115,7 @@ com\artmuseum\config\AdminInitializer.class
 com\artmuseum\controller\AdminReservationController.class
 com\artmuseum\service\ReservationService.class
 com\artmuseum\entity\Reservation.class
+com\artmuseum\vo\CategoryDistribution.class
 com\artmuseum\mapper\JointExhibitionMapper.class
 com\artmuseum\service\WaitlistService.class
 com\artmuseum\entity\Exhibition.class
@@ -141,12 +148,14 @@ com\artmuseum\vo\NotificationVO.class
 com\artmuseum\mapper\ArtworkMapper.class
 com\artmuseum\service\impl\SysConfigServiceImpl.class
 com\artmuseum\mapper\PageTemplateMapper.class
+com\artmuseum\vo\DailyTrend.class
 com\artmuseum\dto\JointExhibitionDTO.class
 com\artmuseum\service\ArtworkLoanService.class
 com\artmuseum\service\FileService.class
 com\artmuseum\entity\User.class
 com\artmuseum\service\impl\ArtMuseumServiceImpl.class
 com\artmuseum\vo\ArtMuseumVO.class
+com\artmuseum\common\constant\UserRole.class
 com\artmuseum\vo\UserVO.class
 com\artmuseum\dto\CategoryDTO.class
 com\artmuseum\service\impl\ArtworkServiceImpl.class
@@ -158,6 +167,7 @@ com\artmuseum\vo\ExhibitionVO.class
 com\artmuseum\service\impl\TimeSlotServiceImpl.class
 com\artmuseum\service\impl\WaitlistServiceImpl.class
 com\artmuseum\service\impl\MuseumHallServiceImpl.class
+com\artmuseum\common\exception\AuthenticationException.class
 com\artmuseum\vo\JointExhibitionSettlementVO.class
 com\artmuseum\entity\Artwork.class
 com\artmuseum\entity\Notification.class
@@ -165,6 +175,7 @@ com\artmuseum\controller\FileController.class
 com\artmuseum\mapper\ArtMuseumMapper.class
 com\artmuseum\vo\JointExhibitionArtworkVO.class
 com\artmuseum\dto\ReservationDTO.class
+com\artmuseum\vo\ExhibitionStatsVO.class
 com\artmuseum\dto\ArtworkLoanDTO.class
 com\artmuseum\service\PageTemplateService.class
 com\artmuseum\task\FileCleanupTask.class

@@ -37,7 +37,9 @@ public class AuthInterceptor implements HandlerInterceptor {
         Long userId = jwtUtils.getUserId(token);
         String username = jwtUtils.getUsername(token);
         String role = jwtUtils.getRole(token);
-        UserContext.set(userId, username, role);
+        Long museumId = jwtUtils.getMuseumId(token);
+        
+        UserContext.set(userId, username, role, museumId);
 
         return true;
     }

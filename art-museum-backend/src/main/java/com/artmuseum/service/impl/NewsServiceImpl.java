@@ -3,6 +3,7 @@ package com.artmuseum.service.impl;
 import cn.hutool.core.bean.BeanUtil;
 import com.artmuseum.common.exception.BusinessException;
 import com.artmuseum.common.result.ResultCode;
+import com.artmuseum.common.utils.DataScopeContext;
 import com.artmuseum.dto.NewsDTO;
 import com.artmuseum.entity.ArtMuseum;
 import com.artmuseum.entity.Artwork;
@@ -46,6 +47,14 @@ public class NewsServiceImpl implements NewsService {
     public IPage<NewsVO> page(Integer pageNum, Integer pageSize, String category, Integer status, String keyword) {
         Page<News> page = new Page<>(pageNum, pageSize);
         LambdaQueryWrapper<News> wrapper = new LambdaQueryWrapper<>();
+        
+        // 应用数据范围过滤
+        if (!DataScopeContext.isSkipFilter()) {
+            Long museumId = DataScopeContext.getMuseumId();
+            if (museumId != null) {
+                wrapper.eq(News::getMuseumId, museumId);
+            }
+        }
         
         if (category != null && !category.isEmpty()) {
             wrapper.eq(News::getCategory, category);
@@ -108,6 +117,14 @@ public class NewsServiceImpl implements NewsService {
 
     @Override
     public void create(NewsDTO dto) {
+        // 自动设置museumId（美术馆管理员/员工）
+        if (!DataScopeContext.isSkipFilter()) {
+            Long museumId = DataScopeContext.getMuseumId();
+            if (museumId != null) {
+                dto.setMuseumId(museumId);
+            }
+        }
+        
         News news = new News();
         BeanUtil.copyProperties(dto, news);
         news.setViewCount(0);
@@ -120,12 +137,34 @@ public class NewsServiceImpl implements NewsService {
         if (news == null) {
             throw new BusinessException(ResultCode.NOT_FOUND);
         }
+        
+        // 数据权限检查：美术馆管理员/员工只能修改本馆新闻
+        if (!DataScopeContext.isSkipFilter()) {
+            Long museumId = DataScopeContext.getMuseumId();
+            if (museumId != null && !museumId.equals(news.getMuseumId())) {
+                throw new BusinessException(ResultCode.NO_PERMISSION);
+            }
+        }
+        
         BeanUtil.copyProperties(dto, news);
         newsMapper.updateById(news);
     }
 
     @Override
     public void delete(Long id) {
+        News news = newsMapper.selectById(id);
+        if (news == null) {
+            throw new BusinessException(ResultCode.NOT_FOUND);
+        }
+        
+        // 数据权限检查：美术馆管理员/员工只能删除本馆新闻
+        if (!DataScopeContext.isSkipFilter()) {
+            Long museumId = DataScopeContext.getMuseumId();
+            if (museumId != null && !museumId.equals(news.getMuseumId())) {
+                throw new BusinessException(ResultCode.NO_PERMISSION);
+            }
+        }
+        
         newsMapper.deleteById(id);
     }
 

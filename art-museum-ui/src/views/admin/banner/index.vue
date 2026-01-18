@@ -161,11 +161,11 @@
         </el-form-item>
 
         <el-form-item label="开始时间">
-          <el-date-picker v-model="form.startTime" type="datetime" placeholder="选择开始时间" value-format="YYYY-MM-DD HH:mm:ss" />
+          <el-date-picker v-model="form.startTime" type="datetime" placeholder="选择开始时间" />
         </el-form-item>
 
         <el-form-item label="结束时间">
-          <el-date-picker v-model="form.endTime" type="datetime" placeholder="选择结束时间" value-format="YYYY-MM-DD HH:mm:ss" />
+          <el-date-picker v-model="form.endTime" type="datetime" placeholder="选择结束时间" />
         </el-form-item>
 
         <el-form-item label="状态">

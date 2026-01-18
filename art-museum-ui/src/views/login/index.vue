@@ -95,8 +95,11 @@ async function handleLogin() {
     const userRole = userStore.userInfo?.role
     console.log('User role:', userRole)
     
-    if (userRole === 'ADMIN' || userRole === 'MUSEUM_ADMIN') {
-      // 管理员和美术馆管理员跳转到后台管理系统
+    if (userRole === 'SUPER_ADMIN' || userRole === 'ADMIN') {
+      // 超级管理员跳转到平台管理后台
+      router.push('/admin/dashboard')
+    } else if (userRole === 'MUSEUM_ADMIN' || userRole === 'MUSEUM_STAFF') {
+      // 美术馆管理员/员工跳转到美术馆管理后台
       router.push('/admin/dashboard')
     } else {
       // 普通用户跳转到前台首页

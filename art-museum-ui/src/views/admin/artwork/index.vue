@@ -8,6 +8,17 @@
         </div>
       </template>
       <el-form :inline="true" :model="queryParams" @submit.prevent="loadData">
+        <!-- 超级管理员才显示美术馆筛选 -->
+        <el-form-item v-if="userStore.isSuperAdmin" label="美术馆">
+          <el-select v-model="queryParams.museumId" placeholder="全部" clearable style="width: 200px">
+            <el-option
+              v-for="museum in museums"
+              :key="museum.id"
+              :label="museum.name"
+              :value="museum.id"
+            />
+          </el-select>
+        </el-form-item>
         <el-form-item label="名称">
           <el-input v-model="queryParams.name" placeholder="请输入名称" clearable />
         </el-form-item>
@@ -21,7 +32,8 @@
         <el-table-column prop="name" label="名称" />
         <el-table-column prop="author" label="作者" />
         <el-table-column prop="categoryName" label="分类" />
-        <el-table-column prop="museumName" label="所属美术馆" />
+        <!-- 超级管理员才显示美术馆列 -->
+        <el-table-column v-if="userStore.isSuperAdmin" prop="museumName" label="所属美术馆" />
         <el-table-column prop="viewCount" label="浏览量" width="100" />
         <el-table-column label="操作" width="260">
           <template #default="{ row }">
@@ -49,10 +61,16 @@
           <el-input v-model="form.name" placeholder="请输入艺术品名称" />
         </el-form-item>
 
-        <el-form-item label="美术馆" prop="museumId">
+        <!-- 超级管理员才显示美术馆选择器 -->
+        <el-form-item v-if="userStore.isSuperAdmin" label="美术馆" prop="museumId">
           <el-select v-model="form.museumId" placeholder="请选择美术馆" style="width:100%">
             <el-option v-for="m in museums" :key="m.id" :label="m.name" :value="m.id" />
           </el-select>
+        </el-form-item>
+        
+        <!-- 美术馆管理员/员工：显示当前美术馆（只读） -->
+        <el-form-item v-else label="所属美术馆">
+          <el-input :value="userStore.userInfo?.museumName || '当前美术馆'" disabled />
         </el-form-item>
 
         <el-form-item label="分类" prop="categoryId">
@@ -192,7 +210,9 @@ import { getCategoryTree } from '@/api/category'
 import { getToken } from '@/utils/auth'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Plus, Check } from '@element-plus/icons-vue'
+import { useUserStore } from '@/stores/user'
 
+const userStore = useUserStore()
 const loading = ref(false)
 const tableData = ref([])
 const total = ref(0)
@@ -214,7 +234,7 @@ const imagesList = ref([])
 const uploadUrl = '/api/files/upload'
 const uploadHeaders = computed(() => ({ Authorization: `Bearer ${getToken()}` }))
 
-const queryParams = reactive({ pageNum: 1, pageSize: 10, name: '' })
+const queryParams = reactive({ pageNum: 1, pageSize: 10, name: '', museumId: null })
 const form = reactive({ 
   id: null, 
   name: '', 
@@ -256,6 +276,7 @@ async function loadData() {
 
 function resetQuery() { 
   queryParams.name = ''
+  queryParams.museumId = null
   queryParams.pageNum = 1
   loadData() 
 }
@@ -265,7 +286,7 @@ function handleAdd() {
   Object.assign(form, { 
     id: null, 
     name: '', 
-    museumId: null, 
+    museumId: userStore.isSuperAdmin ? null : userStore.userInfo?.museumId, 
     categoryId: null, 
     author: '', 
     era: '', 

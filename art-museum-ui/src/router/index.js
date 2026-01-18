@@ -192,11 +192,24 @@ router.beforeEach((to, from, next) => {
       return
     }
     
-    if (user && user.role !== 'ADMIN' && user.role !== 'MUSEUM_ADMIN') {
+    const role = user?.role
+    
+    // 检查是否有管理后台访问权限
+    if (role !== 'SUPER_ADMIN' && role !== 'ADMIN' && role !== 'MUSEUM_ADMIN' && role !== 'MUSEUM_STAFF') {
       // 普通用户不能访问后台，跳转到前台首页
       console.warn('普通用户尝试访问后台，已拦截')
       next('/')
       return
+    }
+    
+    // 检查平台管理功能的访问权限（仅超级管理员）
+    const platformOnlyPaths = ['/admin/user', '/admin/museum', '/admin/config']
+    if (platformOnlyPaths.includes(to.path)) {
+      if (role !== 'SUPER_ADMIN' && role !== 'ADMIN') {
+        console.warn('非超级管理员尝试访问平台管理功能，已拦截')
+        next('/admin/dashboard')
+        return
+      }
     }
   }
   

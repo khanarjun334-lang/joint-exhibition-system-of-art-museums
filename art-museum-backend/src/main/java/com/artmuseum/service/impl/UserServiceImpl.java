@@ -9,7 +9,9 @@ import com.artmuseum.common.utils.UserContext;
 import com.artmuseum.dto.LoginDTO;
 import com.artmuseum.dto.RegisterDTO;
 import com.artmuseum.dto.UserDTO;
+import com.artmuseum.entity.ArtMuseum;
 import com.artmuseum.entity.User;
+import com.artmuseum.mapper.ArtMuseumMapper;
 import com.artmuseum.mapper.UserMapper;
 import com.artmuseum.service.UserService;
 import com.artmuseum.vo.LoginVO;
@@ -33,6 +35,9 @@ public class UserServiceImpl implements UserService {
     private UserMapper userMapper;
 
     @Autowired
+    private ArtMuseumMapper artMuseumMapper;
+
+    @Autowired
     private JwtUtils jwtUtils;
 
     @Override
@@ -53,8 +58,8 @@ public class UserServiceImpl implements UserService {
             throw new BusinessException(ResultCode.USER_DISABLED);
         }
 
-        // 生成Token
-        String token = jwtUtils.generateToken(user.getId(), user.getUsername(), user.getRole());
+        // 生成Token（包含museumId）
+        String token = jwtUtils.generateToken(user.getId(), user.getUsername(), user.getRole(), user.getMuseumId());
 
         // 构建响应
         LoginVO vo = new LoginVO();
@@ -102,7 +107,7 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public IPage<UserVO> page(Integer pageNum, Integer pageSize, String username, String role) {
+    public IPage<UserVO> page(Integer pageNum, Integer pageSize, String username, String role, Long museumId) {
         Page<User> page = new Page<>(pageNum, pageSize);
         LambdaQueryWrapper<User> wrapper = new LambdaQueryWrapper<>();
         
@@ -112,11 +117,14 @@ public class UserServiceImpl implements UserService {
         if (role != null && !role.isEmpty()) {
             wrapper.eq(User::getRole, role);
         }
+        if (museumId != null) {
+            wrapper.eq(User::getMuseumId, museumId);
+        }
         wrapper.orderByDesc(User::getCreateTime);
 
         IPage<User> userPage = userMapper.selectPage(page, wrapper);
         
-        return userPage.convert(this::toVO);
+        return userPage.convert(this::toVOWithMuseum);
     }
 
     @Override
@@ -138,6 +146,12 @@ public class UserServiceImpl implements UserService {
         );
         if (count > 0) {
             throw new BusinessException(ResultCode.USER_EXISTS);
+        }
+
+        // 验证美术馆管理员和员工必须关联美术馆
+        if (("MUSEUM_ADMIN".equals(dto.getRole()) || "MUSEUM_STAFF".equals(dto.getRole())) 
+                && dto.getMuseumId() == null) {
+            throw new BusinessException("美术馆管理员/员工必须关联美术馆");
         }
 
         User user = new User();
@@ -168,6 +182,12 @@ public class UserServiceImpl implements UserService {
             if (count > 0) {
                 throw new BusinessException(ResultCode.USER_EXISTS);
             }
+        }
+
+        // 验证美术馆管理员和员工必须关联美术馆
+        if (("MUSEUM_ADMIN".equals(dto.getRole()) || "MUSEUM_STAFF".equals(dto.getRole())) 
+                && dto.getMuseumId() == null) {
+            throw new BusinessException("美术馆管理员/员工必须关联美术馆");
         }
 
         BeanUtil.copyProperties(dto, user, "password", "createTime", "deleted");
@@ -204,6 +224,21 @@ public class UserServiceImpl implements UserService {
     private UserVO toVO(User user) {
         UserVO vo = new UserVO();
         BeanUtil.copyProperties(user, vo);
+        return vo;
+    }
+
+    private UserVO toVOWithMuseum(User user) {
+        UserVO vo = new UserVO();
+        BeanUtil.copyProperties(user, vo);
+        
+        // 如果用户关联了美术馆，查询美术馆名称
+        if (user.getMuseumId() != null) {
+            ArtMuseum museum = artMuseumMapper.selectById(user.getMuseumId());
+            if (museum != null) {
+                vo.setMuseumName(museum.getName());
+            }
+        }
+        
         return vo;
     }
 }

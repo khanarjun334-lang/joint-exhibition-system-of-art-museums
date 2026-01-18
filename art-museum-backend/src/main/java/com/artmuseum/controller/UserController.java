@@ -27,8 +27,9 @@ public class UserController {
             @RequestParam(defaultValue = "1") Integer pageNum,
             @RequestParam(defaultValue = "10") Integer pageSize,
             @RequestParam(required = false) String username,
-            @RequestParam(required = false) String role) {
-        IPage<UserVO> page = userService.page(pageNum, pageSize, username, role);
+            @RequestParam(required = false) String role,
+            @RequestParam(required = false) Long museumId) {
+        IPage<UserVO> page = userService.page(pageNum, pageSize, username, role, museumId);
         return Result.success(page);
     }
 

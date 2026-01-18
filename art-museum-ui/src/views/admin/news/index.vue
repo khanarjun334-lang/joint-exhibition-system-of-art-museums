@@ -9,6 +9,17 @@
       </template>
 
       <el-form :inline="true" :model="queryParams" @submit.prevent="loadData">
+        <!-- 超级管理员才显示美术馆筛选 -->
+        <el-form-item v-if="userStore.isSuperAdmin" label="美术馆">
+          <el-select v-model="queryParams.museumId" placeholder="全部" clearable style="width: 200px">
+            <el-option
+              v-for="museum in museums"
+              :key="museum.id"
+              :label="museum.name"
+              :value="museum.id"
+            />
+          </el-select>
+        </el-form-item>
         <el-form-item label="分类">
           <el-select v-model="queryParams.category" placeholder="全部" clearable>
             <el-option label="新品上线" value="新品上线" />
@@ -133,10 +144,16 @@
           <el-input v-model="form.author" placeholder="请输入作者" />
         </el-form-item>
 
-        <el-form-item label="关联美术馆">
-          <el-select v-model="form.museumId" placeholder="请选择美术馆" clearable filterable>
+        <!-- 超级管理员才显示美术馆选择器 -->
+        <el-form-item v-if="userStore.isSuperAdmin" label="关联美术馆">
+          <el-select v-model="form.museumId" placeholder="请选择美术馆" clearable filterable style="width:100%">
             <el-option v-for="m in museums" :key="m.id" :label="m.name" :value="m.id" />
           </el-select>
+        </el-form-item>
+        
+        <!-- 美术馆管理员/员工：显示当前美术馆（只读） -->
+        <el-form-item v-else label="关联美术馆">
+          <el-input :value="userStore.userInfo?.museumName || '当前美术馆'" disabled />
         </el-form-item>
 
         <el-form-item label="关联展览">
@@ -183,7 +200,9 @@ import { getPublishedExhibitions } from '@/api/exhibition'
 import { getArtworkList } from '@/api/artwork'
 import { getToken } from '@/utils/auth'
 import { ElMessage, ElMessageBox } from 'element-plus'
+import { useUserStore } from '@/stores/user'
 
+const userStore = useUserStore()
 const loading = ref(false)
 const tableData = ref([])
 const total = ref(0)
@@ -197,7 +216,7 @@ const artworks = ref([])
 const uploadUrl = '/api/files/upload'
 const uploadHeaders = computed(() => ({ Authorization: `Bearer ${getToken()}` }))
 
-const queryParams = reactive({ pageNum: 1, pageSize: 10, category: null, status: null, keyword: '' })
+const queryParams = reactive({ pageNum: 1, pageSize: 10, category: null, status: null, keyword: '', museumId: null })
 const form = reactive({
   id: null,
   title: '',
@@ -251,6 +270,7 @@ function resetQuery() {
   queryParams.category = null
   queryParams.status = null
   queryParams.keyword = ''
+  queryParams.museumId = null
   queryParams.pageNum = 1
   loadData()
 }
@@ -267,7 +287,7 @@ function handleAdd() {
     category: '新品上线',
     tags: '',
     author: '',
-    museumId: null,
+    museumId: userStore.isSuperAdmin ? null : userStore.userInfo?.museumId,
     exhibitionId: null,
     artworkId: null,
     isFeatured: 0,

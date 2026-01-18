@@ -1,16 +1,10 @@
-# Compiled class file
+# ===========================
+# Java / Maven
+# ===========================
 *.class
-
-# Log file
 *.log
-
-# BlueJ files
 *.ctxt
-
-# Mobile Tools for Java (J2ME)
 .mtj.tmp/
-
-# Package Files #
 *.jar
 *.war
 *.nar
@@ -18,6 +12,138 @@
 *.zip
 *.tar.gz
 *.rar
-
-# virtual machine crash logs, see http://www.java.com/en/download/help/error_hotspot.xml
 hs_err_pid*
+target/
+!.mvn/wrapper/maven-wrapper.jar
+.mvn/
+mvnw
+mvnw.cmd
+
+# ===========================
+# IDE
+# ===========================
+# IntelliJ IDEA
+.idea/
+*.iml
+*.iws
+*.ipr
+out/
+
+# Eclipse
+.classpath
+.project
+.settings/
+bin/
+
+# VS Code
+.vscode/
+*.code-workspace
+
+# ===========================
+# Node / NPM
+# ===========================
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.pnpm-store/
+dist/
+dist-ssr/
+*.local
+
+# ===========================
+# Environment & Config
+# ===========================
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# ===========================
+# Database
+# ===========================
+*.db
+*.sqlite
+*.sqlite3
+
+# ===========================
+# Uploads & Temp Files
+# ===========================
+uploads/
+temp/
+tmp/
+*.tmp
+*.bak
+*.swp
+*~
+
+# ===========================
+# OS
+# ===========================
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# Windows
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+ehthumbs_vista.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# Linux
+*~
+.directory
+.Trash-*
+
+# ===========================
+# Logs
+# ===========================
+logs/
+*.log
+log/
+
+# ===========================
+# Build & Package
+# ===========================
+build/
+dist/
+*.tgz
+
+# ===========================
+# Test Coverage
+# ===========================
+coverage/
+.nyc_output/
+*.lcov
+
+# ===========================
+# Documentation (generated)
+# ===========================
+# Keep manually written docs, ignore generated ones
+# docs/api/
+# docs/coverage/
+
+# ===========================
+# Security & Sensitive Data
+# ===========================
+# Never commit sensitive files
+*.pem
+*.key
+*.cert
+*.crt
+secrets/
+.secrets/
+
+# ===========================
+# Project Specific
+# ===========================
+# Keep test data SQL but ignore actual uploaded files
+!sql/*.sql
+art-museum-backend/uploads/
+art-museum-ui/dist/

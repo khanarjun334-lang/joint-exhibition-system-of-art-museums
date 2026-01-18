@@ -3,6 +3,7 @@ package com.artmuseum.service.impl;
 import cn.hutool.core.bean.BeanUtil;
 import com.artmuseum.common.exception.BusinessException;
 import com.artmuseum.common.result.ResultCode;
+import com.artmuseum.common.utils.DataScopeContext;
 import com.artmuseum.dto.BannerDTO;
 import com.artmuseum.entity.Banner;
 import com.artmuseum.mapper.BannerMapper;
@@ -31,6 +32,8 @@ public class BannerServiceImpl implements BannerService {
     public IPage<BannerVO> page(Integer pageNum, Integer pageSize, String position, Integer status) {
         Page<Banner> page = new Page<>(pageNum, pageSize);
         LambdaQueryWrapper<Banner> wrapper = new LambdaQueryWrapper<>();
+        
+        // Banner实体没有museumId字段，不应用数据范围过滤
         
         if (position != null && !position.isEmpty()) {
             wrapper.eq(Banner::getPosition, position);
@@ -76,6 +79,8 @@ public class BannerServiceImpl implements BannerService {
 
     @Override
     public void create(BannerDTO dto) {
+        // Banner实体没有museumId字段，不设置museumId
+        
         Banner banner = new Banner();
         BeanUtil.copyProperties(dto, banner);
         banner.setViewCount(0);
@@ -89,12 +94,22 @@ public class BannerServiceImpl implements BannerService {
         if (banner == null) {
             throw new BusinessException(ResultCode.NOT_FOUND);
         }
+        
+        // Banner实体没有museumId字段，不进行数据权限检查
+        
         BeanUtil.copyProperties(dto, banner);
         bannerMapper.updateById(banner);
     }
 
     @Override
     public void delete(Long id) {
+        Banner banner = bannerMapper.selectById(id);
+        if (banner == null) {
+            throw new BusinessException(ResultCode.NOT_FOUND);
+        }
+        
+        // Banner实体没有museumId字段，不进行数据权限检查
+        
         bannerMapper.deleteById(id);
     }
 

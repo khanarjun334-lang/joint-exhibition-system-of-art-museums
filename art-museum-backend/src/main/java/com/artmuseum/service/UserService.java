@@ -30,7 +30,7 @@ public interface UserService {
     /**
      * 分页查询用户
      */
-    IPage<UserVO> page(Integer pageNum, Integer pageSize, String username, String role);
+    IPage<UserVO> page(Integer pageNum, Integer pageSize, String username, String role, Long museumId);
 
     /**
      * 根据ID查询用户

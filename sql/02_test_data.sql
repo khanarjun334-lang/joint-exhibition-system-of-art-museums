@@ -37,11 +37,13 @@ INSERT INTO biz_artist (name, name_en, nationality, birth_year, death_year, art_
 ('达芬奇', 'Leonardo da Vinci', '意大利', '1452', '1519', '文艺复兴', '意大利文艺复兴时期的博学者，画家、雕塑家、建筑师、音乐家、数学家、工程师、发明家。代表作《蒙娜丽莎》《最后的晚餐》。', 1),
 ('米开朗基罗', 'Michelangelo', '意大利', '1475', '1564', '文艺复兴', '意大利文艺复兴时期伟大的绘画家、雕塑家、建筑师和诗人。代表作有《大卫》雕像、西斯廷教堂天顶画等。', 1);
 
--- 美术馆数据
+-- 美术馆数据（多租户测试数据）
 INSERT INTO biz_art_museum (name, description, cover_image, address, phone, email, website, weekday_open_time, weekend_open_time, closed_days, facilities, transportation, parking_info, status) VALUES 
 ('中央美术馆', '国家级综合性美术馆，收藏了大量中外艺术珍品，是艺术爱好者的必访之地。', '/uploads/museums/central.jpg', '北京市朝阳区花家地南街8号', '010-64771000', 'info@centralmuseum.cn', 'https://www.centralmuseum.cn', '09:00-17:00', '09:00-18:00', '周一', '["停车场", "咖啡厅", "纪念品店", "无障碍通道", "母婴室", "语音导览", "免费WiFi"]', '地铁：14号线望京南站A出口，步行10分钟\n公交：401路、445路、909路\n自驾：导航搜索"中央美术馆"', '地下停车场，2小时内免费，超时每小时10元', 1),
 ('现代艺术馆', '专注于现代艺术展示，定期举办国内外当代艺术家作品展览。', '/uploads/museums/modern.jpg', '上海市浦东新区世纪大道1号', '021-58886666', 'contact@modernart.cn', 'https://www.modernart.cn', '10:00-18:00', '10:00-19:00', '周一', '["停车场", "艺术书店", "餐厅", "无障碍通道", "儿童活动区", "多媒体展厅"]', '地铁：2号线陆家嘴站，步行5分钟\n公交：81路、82路、85路\n自驾：导航搜索"现代艺术馆"', '地面停车场，首小时15元，之后每小时10元', 1),
-('国画艺术馆', '专门展示中国传统绘画艺术，收藏了历代名家作品。', '/uploads/museums/chinese.jpg', '杭州市西湖区南山路218号', '0571-87654321', 'service@chineseart.cn', 'https://www.chineseart.cn', '09:00-17:00', '09:00-17:30', '周一', '["停车场", "茶室", "书画用品店", "无障碍通道", "讲座厅"]', '地铁：1号线龙翔桥站，步行15分钟\n公交：4路、31路、51路\n自驾：导航搜索"国画艺术馆"', '停车场，全天免费', 1);
+('国画艺术馆', '专门展示中国传统绘画艺术，收藏了历代名家作品。', '/uploads/museums/chinese.jpg', '杭州市西湖区南山路218号', '0571-87654321', 'service@chineseart.cn', 'https://www.chineseart.cn', '09:00-17:00', '09:00-17:30', '周一', '["停车场", "茶室", "书画用品店", "无障碍通道", "讲座厅"]', '地铁：1号线龙翔桥站，步行15分钟\n公交：4路、31路、51路\n自驾：导航搜索"国画艺术馆"', '停车场，全天免费', 1),
+('故宫博物院', '明清两代的皇家宫殿，世界五大宫之首，收藏了大量珍贵文物。', '/uploads/museums/forbidden.jpg', '北京市东城区景山前街4号', '010-85007421', 'service@dpm.org.cn', 'https://www.dpm.org.cn', '08:30-17:00', '08:30-17:30', '周一', '["停车场", "餐厅", "纪念品店", "无障碍通道", "语音导览", "免费WiFi"]', '地铁：1号线天安门东站，步行10分钟\n公交：1路、2路、52路\n自驾：导航搜索"故宫博物院"', '周边停车场，按次收费', 1),
+('上海博物馆', '中国古代艺术博物馆，以青铜器、陶瓷器、书画收藏著称。', '/uploads/museums/shanghai.jpg', '上海市黄浦区人民大道201号', '021-63723500', 'info@shanghaimuseum.net', 'https://www.shanghaimuseum.net', '09:00-17:00', '09:00-17:00', '周一', '["停车场", "咖啡厅", "纪念品店", "无障碍通道", "讲座厅", "免费WiFi"]', '地铁：1号线、2号线、8号线人民广场站\n公交：46路、123路、145路\n自驾：导航搜索"上海博物馆"', '地下停车场，首小时20元，之后每小时15元', 1);
 
 -- 展厅数据
 INSERT INTO biz_museum_hall (museum_id, name, floor, area, capacity, description, status) VALUES
@@ -51,24 +53,88 @@ INSERT INTO biz_museum_hall (museum_id, name, floor, area, capacity, description
 (2, 'A展厅', '1F', 600.00, 250, '现代艺术主展厅', 1),
 (2, 'B展厅', '2F', 400.00, 150, '多媒体互动展厅', 1),
 (3, '东厅', '1F', 400.00, 150, '国画专题展厅', 1),
-(3, '西厅', '1F', 400.00, 150, '书法专题展厅', 1);
+(3, '西厅', '1F', 400.00, 150, '书法专题展厅', 1),
+(4, '午门展厅', '1F', 800.00, 300, '大型临时展览厅', 1),
+(4, '文华殿', '1F', 600.00, 200, '书画展厅', 1),
+(5, '青铜馆', '1F', 500.00, 180, '青铜器专题展厅', 1),
+(5, '陶瓷馆', '2F', 450.00, 160, '陶瓷器专题展厅', 1);
 
 -- ============================================================
--- 第二部分：艺术品数据
+-- 第二部分：用户账号数据（多租户测试）
+-- ============================================================
+
+-- 超级管理员账号（由程序启动时自动创建，这里仅作说明）
+-- username: admin, password: admin123, role: SUPER_ADMIN, museum_id: NULL
+
+-- 美术馆管理员账号（密码均为：museum123）
+-- 密码加密：$2a$10$N.zmdr9k7uOCQb94VlNVEOSvukq7fqLIENMkCzpAp7RF6QRwNbtRm
+INSERT INTO sys_user (username, password, nickname, email, phone, role, museum_id, status) VALUES
+('museum1_admin', '$2a$10$N.zmdr9k7uOCQb94VlNVEOSvukq7fqLIENMkCzpAp7RF6QRwNbtRm', '中央美术馆管理员', 'admin@centralmuseum.cn', '13800001001', 'MUSEUM_ADMIN', 1, 1),
+('museum2_admin', '$2a$10$N.zmdr9k7uOCQb94VlNVEOSvukq7fqLIENMkCzpAp7RF6QRwNbtRm', '现代艺术馆管理员', 'admin@modernart.cn', '13800001002', 'MUSEUM_ADMIN', 2, 1),
+('museum3_admin', '$2a$10$N.zmdr9k7uOCQb94VlNVEOSvukq7fqLIENMkCzpAp7RF6QRwNbtRm', '国画艺术馆管理员', 'admin@chineseart.cn', '13800001003', 'MUSEUM_ADMIN', 3, 1),
+('museum4_admin', '$2a$10$N.zmdr9k7uOCQb94VlNVEOSvukq7fqLIENMkCzpAp7RF6QRwNbtRm', '故宫博物院管理员', 'admin@dpm.org.cn', '13800001004', 'MUSEUM_ADMIN', 4, 1),
+('museum5_admin', '$2a$10$N.zmdr9k7uOCQb94VlNVEOSvukq7fqLIENMkCzpAp7RF6QRwNbtRm', '上海博物馆管理员', 'admin@shanghaimuseum.net', '13800001005', 'MUSEUM_ADMIN', 5, 1);
+
+-- 美术馆员工账号（密码均为：staff123）
+-- 密码加密：$2a$10$8K1p/a0dL2LkUnflhUKKMeKY4H2rEQN02nfeSMaSE4QjhqWZTdARq
+INSERT INTO sys_user (username, password, nickname, email, phone, role, museum_id, status) VALUES
+('museum1_staff1', '$2a$10$8K1p/a0dL2LkUnflhUKKMeKY4H2rEQN02nfeSMaSE4QjhqWZTdARq', '中央美术馆员工-张三', 'staff1@centralmuseum.cn', '13800002001', 'MUSEUM_STAFF', 1, 1),
+('museum1_staff2', '$2a$10$8K1p/a0dL2LkUnflhUKKMeKY4H2rEQN02nfeSMaSE4QjhqWZTdARq', '中央美术馆员工-李四', 'staff2@centralmuseum.cn', '13800002002', 'MUSEUM_STAFF', 1, 1),
+('museum2_staff1', '$2a$10$8K1p/a0dL2LkUnflhUKKMeKY4H2rEQN02nfeSMaSE4QjhqWZTdARq', '现代艺术馆员工-王五', 'staff1@modernart.cn', '13800002003', 'MUSEUM_STAFF', 2, 1),
+('museum3_staff1', '$2a$10$8K1p/a0dL2LkUnflhUKKMeKY4H2rEQN02nfeSMaSE4QjhqWZTdARq', '国画艺术馆员工-赵六', 'staff1@chineseart.cn', '13800002004', 'MUSEUM_STAFF', 3, 1);
+
+-- 普通用户账号（密码均为：user123）
+-- 密码加密：$2a$10$YQv13hYSZS02fMC/RLhMUeYjX5f5lYjGAo/WBnhYBnpWUDgRUFsRm
+INSERT INTO sys_user (username, password, nickname, email, phone, role, museum_id, status) VALUES
+('user001', '$2a$10$YQv13hYSZS02fMC/RLhMUeYjX5f5lYjGAo/WBnhYBnpWUDgRUFsRm', '艺术爱好者-小明', 'user001@example.com', '13900001001', 'USER', NULL, 1),
+('user002', '$2a$10$YQv13hYSZS02fMC/RLhMUeYjX5f5lYjGAo/WBnhYBnpWUDgRUFsRm', '艺术爱好者-小红', 'user002@example.com', '13900001002', 'USER', NULL, 1),
+('user003', '$2a$10$YQv13hYSZS02fMC/RLhMUeYjX5f5lYjGAo/WBnhYBnpWUDgRUFsRm', '艺术爱好者-小刚', 'user003@example.com', '13900001003', 'USER', NULL, 1);
+
+-- 用户美术馆关联数据（支持一个用户管理多个美术馆）
+INSERT INTO sys_user_museum (user_id, museum_id) VALUES
+-- 美术馆管理员关联
+(1, 1),  -- museum1_admin -> 中央美术馆
+(2, 2),  -- museum2_admin -> 现代艺术馆
+(3, 3),  -- museum3_admin -> 国画艺术馆
+(4, 4),  -- museum4_admin -> 故宫博物院
+(5, 5),  -- museum5_admin -> 上海博物馆
+-- 美术馆员工关联
+(6, 1),  -- museum1_staff1 -> 中央美术馆
+(7, 1),  -- museum1_staff2 -> 中央美术馆
+(8, 2),  -- museum2_staff1 -> 现代艺术馆
+(9, 3);  -- museum3_staff1 -> 国画艺术馆
+
+-- ============================================================
+-- 第三部分：艺术品数据（分配到不同美术馆）
 -- ============================================================
 
 INSERT INTO biz_artwork (museum_id, category_id, name, author, era, creation_year, art_style, material, size, description, cover_image, status, physical_status, current_location) VALUES
+-- 中央美术馆（museum_id=1）的艺术品
 (1, 5, '星月夜（复刻版）', '文森特·梵高', '19世纪', 1889, '后印象派', '布面油画', '73.7cm × 92.1cm', '梵高最著名的作品之一，描绘了法国南部圣雷米精神病院窗外的夜景。画面充满动感的漩涡状笔触和明亮的色彩，表达了画家内心的激情与不安。', '/uploads/artworks/starry-night.jpg', 1, 1, '一号展厅'),
 (1, 5, '向日葵', '文森特·梵高', '19世纪', 1888, '后印象派', '布面油画', '92cm × 73cm', '梵高向日葵系列作品之一，以明亮的黄色为主调，展现了向日葵的生命力和美感。', '/uploads/artworks/sunflowers.jpg', 1, 0, '库房A区'),
+(1, 5, '格尔尼卡（复刻版）', '巴勃罗·毕加索', '20世纪', 1937, '立体主义', '布面油画', '349cm × 776cm', '毕加索最著名的反战作品，描绘了西班牙内战期间格尔尼卡遭轰炸的惨状。', '/uploads/artworks/guernica.jpg', 1, 0, '库房B区'),
+(1, 6, '富春山居图（临摹）', '黄公望', '元代', 1350, '中国画', '纸本水墨', '33cm × 636cm', '元代画家黄公望的代表作，描绘了富春江两岸的秋景，是中国山水画的巅峰之作。', '/uploads/artworks/dwelling-fuchun.jpg', 1, 0, '库房A区'),
+
+-- 现代艺术馆（museum_id=2）的艺术品
 (2, 5, '睡莲', '克劳德·莫奈', '19世纪', 1906, '印象派', '布面油画', '89cm × 93cm', '莫奈睡莲系列的代表作，捕捉了水面上睡莲的光影变化，展现了印象派对光线和色彩的独特理解。', '/uploads/artworks/water-lilies.jpg', 1, 1, 'A展厅'),
+(2, 7, '荷塘月色', '张大千', '20世纪', 1975, '中国画', '纸本设色', '180cm × 90cm', '张大千晚年泼彩作品，以大胆的色彩和自由的笔触描绘荷塘夜景。', '/uploads/artworks/lotus-pond.jpg', 1, 1, 'A展厅'),
+(2, 5, '抽象构成', '康定斯基', '20世纪', 1923, '抽象主义', '布面油画', '100cm × 100cm', '康定斯基的抽象作品，用色彩和几何形状表达音乐般的节奏感。', '/uploads/artworks/abstract.jpg', 1, 1, 'B展厅'),
+
+-- 国画艺术馆（museum_id=3）的艺术品
 (3, 6, '虾', '齐白石', '20世纪', 1948, '中国画', '纸本水墨', '34cm × 45cm', '齐白石最擅长的题材，寥寥数笔勾勒出虾的形态和质感，生动传神。', '/uploads/artworks/shrimp.jpg', 1, 1, '东厅'),
 (3, 6, '奔马图', '徐悲鸿', '20世纪', 1941, '中国画', '纸本设色', '102cm × 80cm', '徐悲鸿的代表作，以奔腾的骏马象征中华民族的精神，笔墨酣畅，气势磅礴。', '/uploads/artworks/galloping-horse.jpg', 1, 1, '东厅'),
-(1, 5, '格尔尼卡（复刻版）', '巴勃罗·毕加索', '20世纪', 1937, '立体主义', '布面油画', '349cm × 776cm', '毕加索最著名的反战作品，描绘了西班牙内战期间格尔尼卡遭轰炸的惨状。', '/uploads/artworks/guernica.jpg', 1, 0, '库房B区'),
-(2, 7, '荷塘月色', '张大千', '20世纪', 1975, '中国画', '纸本设色', '180cm × 90cm', '张大千晚年泼彩作品，以大胆的色彩和自由的笔触描绘荷塘夜景。', '/uploads/artworks/lotus-pond.jpg', 1, 1, 'A展厅'),
-(1, 6, '富春山居图（临摹）', '黄公望', '元代', 1350, '中国画', '纸本水墨', '33cm × 636cm', '元代画家黄公望的代表作，描绘了富春江两岸的秋景，是中国山水画的巅峰之作。', '/uploads/artworks/dwelling-fuchun.jpg', 1, 0, '库房A区');
+(3, 6, '墨竹图', '郑板桥', '清代', 1750, '中国画', '纸本水墨', '120cm × 60cm', '郑板桥擅长画竹，此作笔墨简练，竹叶疏密有致，展现了文人画的高雅气质。', '/uploads/artworks/bamboo.jpg', 1, 1, '西厅'),
+
+-- 故宫博物院（museum_id=4）的艺术品
+(4, 6, '清明上河图（复刻版）', '张择端', '宋代', 1120, '中国画', '绢本设色', '24.8cm × 528.7cm', '北宋画家张择端的传世名作，描绘了北宋都城汴京的繁华景象。', '/uploads/artworks/qingming.jpg', 1, 1, '午门展厅'),
+(4, 6, '千里江山图（复刻版）', '王希孟', '宋代', 1113, '中国画', '绢本设色', '51.5cm × 1191.5cm', '北宋画家王希孟18岁时的作品，以青绿山水描绘祖国壮丽河山。', '/uploads/artworks/qianli.jpg', 1, 1, '文华殿'),
+
+-- 上海博物馆（museum_id=5）的艺术品
+(5, 2, '大克鼎', '西周', '西周', -900, '青铜器', '青铜', '高93.1cm', '西周晚期青铜器，铭文记载了周王赏赐克的事迹，是研究西周历史的重要文物。', '/uploads/artworks/dake-ding.jpg', 1, 1, '青铜馆'),
+(5, 2, '毛公鼎', '西周', '西周', -800, '青铜器', '青铜', '高53.8cm', '西周晚期青铜器，铭文多达497字，是现存铭文最长的青铜器。', '/uploads/artworks/maogong-ding.jpg', 1, 1, '青铜馆');
 
 -- ============================================================
--- 第三部分：展览数据
+-- 第四部分：展览数据（分配到不同美术馆）
 -- ============================================================
 
 INSERT INTO biz_exhibition (museum_id, hall_id, name, theme, description, curator, curator_note, visit_notice, highlights, cover_image, start_date, end_date, daily_open_time, closed_days, daily_limit, ticket_price, status) VALUES
@@ -86,7 +152,7 @@ INSERT INTO biz_exhibition_artwork (exhibition_id, artwork_id, sort) VALUES
 (3, 5, 2);
 
 -- ============================================================
--- 第四部分：CMS数据
+-- 第五部分：CMS数据（分配到不同美术馆）
 -- ============================================================
 
 -- 页面模板数据
@@ -132,12 +198,12 @@ INSERT INTO cms_news (title, subtitle, cover_image, summary, content, category, 
 -- 轮播图数据
 INSERT INTO cms_banner (title, subtitle, image, link_type, link_id, position, sort_order, background_color, text_color, button_text, button_color, status, start_time, end_time) VALUES
 ('探索艺术之美', '汇聚全国优质美术馆，发现精彩展览与艺术珍品', '/uploads/banners/banner1.jpg', 'museum', 1, 'home', 100, '#1a1a2e', '#FFFFFF', '立即探索', '#D4AF37', 1, '2026-01-01 00:00:00', '2026-12-31 23:59:59'),
-('印象派大师作品展', '莫奈、雷诺阿、德加经典作品首次集中展出', '/uploads/banners/banner2.jpg', 'exhibition', 1, 'home', 90, '#16213e', '#FFFFFF', '预约参观', '#D4AF37', 1, '2026-01-15 00:00:00', '2026-04-15 23:59:59'),
-('当代艺术三年展', '50位艺术家，200件精彩作品，探索艺术与科技的融合', '/uploads/banners/banner3.jpg', 'exhibition', 2, 'home', 80, '#0f3460', '#FFFFFF', '了解详情', '#D4AF37', 1, '2026-02-01 00:00:00', '2026-05-01 23:59:59'),
-('齐白石书画精品展', '虾趣人生，感受国画大师的艺术魅力', '/uploads/banners/banner4.jpg', 'exhibition', 3, 'user', 70, '#2c3e50', '#FFFFFF', '立即预约', '#D4AF37', 1, '2026-01-20 00:00:00', '2026-03-20 23:59:59');
+('印象派大师作品展', '莫奈、雷诺阿、德加经典作品首次集中展出', '/uploads/banners/banner2.jpg', 'exhibition', 1, 'home', 90, '#16213e', '#FFFFFF', '预约参观', '#D4AF37', 1, '2026-01-01 00:00:00', '2026-04-15 23:59:59'),
+('当代艺术三年展', '50位艺术家，200件精彩作品，探索艺术与科技的融合', '/uploads/banners/banner3.jpg', 'exhibition', 2, 'home', 80, '#0f3460', '#FFFFFF', '了解详情', '#D4AF37', 1, '2026-01-01 00:00:00', '2026-05-01 23:59:59'),
+('齐白石书画精品展', '虾趣人生，感受国画大师的艺术魅力', '/uploads/banners/banner4.jpg', 'exhibition', 3, 'home', 70, '#2c3e50', '#FFFFFF', '立即预约', '#D4AF37', 1, '2026-01-01 00:00:00', '2026-03-20 23:59:59');
 
 -- ============================================================
--- 第五部分：系统配置数据
+-- 第六部分：系统配置数据
 -- ============================================================
 
 INSERT INTO sys_config (config_key, config_value, config_type, description) VALUES
