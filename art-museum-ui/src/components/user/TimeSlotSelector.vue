@@ -116,9 +116,23 @@ const fetchSlots = async () => {
     })
     
     slots.value = response.data || []
+    
+    // 如果没有可用时段，显示提示
+    if (slots.value.length === 0) {
+      error.value = '该日期暂无可用时段'
+    }
   } catch (err) {
     console.error('获取时段失败:', err)
-    error.value = '获取时段信息失败，请稍后重试'
+    
+    // 根据错误类型显示不同的提示信息
+    if (err.message) {
+      error.value = err.message
+    } else if (err.response && err.response.data && err.response.data.message) {
+      error.value = err.response.data.message
+    } else {
+      error.value = '获取时段信息失败，请稍后重试'
+    }
+    
     emit('error', err)
   } finally {
     loading.value = false

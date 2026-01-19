@@ -185,10 +185,22 @@ const validateVisitDate = () => {
     return false
   }
   
+  // 检查展览开始日期
+  if (props.exhibition?.startDate) {
+    const startDate = new Date(props.exhibition.startDate)
+    startDate.setHours(0, 0, 0, 0)
+    if (visitDate < startDate) {
+      errors.value.visitDate = `参观日期不能早于展览开始日期（${props.exhibition.startDate}）`
+      return false
+    }
+  }
+  
+  // 检查展览结束日期
   if (props.exhibition?.endDate) {
     const endDate = new Date(props.exhibition.endDate)
+    endDate.setHours(0, 0, 0, 0)
     if (visitDate > endDate) {
-      errors.value.visitDate = '参观日期不能晚于展览结束日期'
+      errors.value.visitDate = `参观日期不能晚于展览结束日期（${props.exhibition.endDate}）`
       return false
     }
   }
@@ -251,7 +263,18 @@ const validateForm = () => {
 // 计算最小和最大日期
 const minDate = computed(() => {
   const today = new Date()
-  return today.toISOString().split('T')[0]
+  const todayStr = today.toISOString().split('T')[0]
+  
+  // 如果展览还未开始，最小日期为展览开始日期
+  if (props.exhibition?.startDate) {
+    const startDate = new Date(props.exhibition.startDate)
+    const start = props.exhibition.startDate
+    
+    // 返回今天和展览开始日期中较晚的那个
+    return start > todayStr ? start : todayStr
+  }
+  
+  return todayStr
 })
 
 const maxDate = computed(() => {

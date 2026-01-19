@@ -1,114 +1,230 @@
 <template>
   <div class="dashboard">
-    <el-row :gutter="20">
-      <el-col :span="6">
-        <el-card shadow="hover" class="stat-card-wrap">
-          <div class="stat-card">
-            <div class="icon-wrap" style="background: #e8f4ff">
-              <el-icon class="icon" style="color: #165dff"><User /></el-icon>
+    <!-- 超级管理员看到的平台数据 -->
+    <template v-if="userStore.isSuperAdmin">
+      <el-row :gutter="20">
+        <el-col :span="6">
+          <el-card shadow="hover" class="stat-card-wrap">
+            <div class="stat-card">
+              <div class="icon-wrap" style="background: #e8f4ff">
+                <el-icon class="icon" style="color: #165dff"><User /></el-icon>
+              </div>
+              <div class="info">
+                <div class="value">{{ stats.userCount || 0 }}</div>
+                <div class="label">用户总数</div>
+              </div>
             </div>
-            <div class="info">
-              <div class="value">{{ stats.userCount || 0 }}</div>
-              <div class="label">用户总数</div>
+          </el-card>
+        </el-col>
+        <el-col :span="6">
+          <el-card shadow="hover" class="stat-card-wrap">
+            <div class="stat-card">
+              <div class="icon-wrap" style="background: #e8fff3">
+                <el-icon class="icon" style="color: #00b42a"><OfficeBuilding /></el-icon>
+              </div>
+              <div class="info">
+                <div class="value">{{ stats.museumCount || 0 }}</div>
+                <div class="label">美术馆数</div>
+              </div>
             </div>
-          </div>
-        </el-card>
-      </el-col>
-      <el-col :span="6">
-        <el-card shadow="hover" class="stat-card-wrap">
-          <div class="stat-card">
-            <div class="icon-wrap" style="background: #e8fff3">
-              <el-icon class="icon" style="color: #00b42a"><OfficeBuilding /></el-icon>
+          </el-card>
+        </el-col>
+        <el-col :span="6">
+          <el-card shadow="hover" class="stat-card-wrap">
+            <div class="stat-card">
+              <div class="icon-wrap" style="background: #fff7e8">
+                <el-icon class="icon" style="color: #ff7d00"><Picture /></el-icon>
+              </div>
+              <div class="info">
+                <div class="value">{{ stats.artworkCount || 0 }}</div>
+                <div class="label">艺术品数</div>
+              </div>
             </div>
-            <div class="info">
-              <div class="value">{{ stats.museumCount || 0 }}</div>
-              <div class="label">美术馆数</div>
+          </el-card>
+        </el-col>
+        <el-col :span="6">
+          <el-card shadow="hover" class="stat-card-wrap">
+            <div class="stat-card">
+              <div class="icon-wrap" style="background: #ffece8">
+                <el-icon class="icon" style="color: #f53f3f"><Calendar /></el-icon>
+              </div>
+              <div class="info">
+                <div class="value">{{ stats.exhibitionCount || 0 }}</div>
+                <div class="label">展览总数</div>
+              </div>
             </div>
-          </div>
-        </el-card>
-      </el-col>
-      <el-col :span="6">
-        <el-card shadow="hover" class="stat-card-wrap">
-          <div class="stat-card">
-            <div class="icon-wrap" style="background: #fff7e8">
-              <el-icon class="icon" style="color: #ff7d00"><Picture /></el-icon>
-            </div>
-            <div class="info">
-              <div class="value">{{ stats.artworkCount || 0 }}</div>
-              <div class="label">艺术品数</div>
-            </div>
-          </div>
-        </el-card>
-      </el-col>
-      <el-col :span="6">
-        <el-card shadow="hover" class="stat-card-wrap">
-          <div class="stat-card">
-            <div class="icon-wrap" style="background: #ffece8">
-              <el-icon class="icon" style="color: #f53f3f"><Calendar /></el-icon>
-            </div>
-            <div class="info">
-              <div class="value">{{ stats.exhibitionCount || 0 }}</div>
-              <div class="label">展览总数</div>
-            </div>
-          </div>
-        </el-card>
-      </el-col>
-    </el-row>
+          </el-card>
+        </el-col>
+      </el-row>
 
-    <el-row :gutter="20" style="margin-top: 20px">
-      <el-col :span="6">
-        <el-card shadow="hover" class="stat-card-wrap">
-          <div class="stat-card">
-            <div class="icon-wrap" style="background: #f2f3f5">
-              <el-icon class="icon" style="color: #4e5969"><VideoPlay /></el-icon>
+      <el-row :gutter="20" style="margin-top: 20px">
+        <el-col :span="6">
+          <el-card shadow="hover" class="stat-card-wrap">
+            <div class="stat-card">
+              <div class="icon-wrap" style="background: #f2f3f5">
+                <el-icon class="icon" style="color: #4e5969"><VideoPlay /></el-icon>
+              </div>
+              <div class="info">
+                <div class="value">{{ stats.ongoingExhibitionCount || 0 }}</div>
+                <div class="label">进行中展览</div>
+              </div>
             </div>
-            <div class="info">
-              <div class="value">{{ stats.ongoingExhibitionCount || 0 }}</div>
-              <div class="label">进行中展览</div>
+          </el-card>
+        </el-col>
+        <el-col :span="6">
+          <el-card shadow="hover" class="stat-card-wrap">
+            <div class="stat-card">
+              <div class="icon-wrap" style="background: #e8f7ff">
+                <el-icon class="icon" style="color: #14c9c9"><Tickets /></el-icon>
+              </div>
+              <div class="info">
+                <div class="value">{{ stats.todayReservationCount || 0 }}</div>
+                <div class="label">今日预约</div>
+              </div>
             </div>
-          </div>
-        </el-card>
-      </el-col>
-      <el-col :span="6">
-        <el-card shadow="hover" class="stat-card-wrap">
-          <div class="stat-card">
-            <div class="icon-wrap" style="background: #e8f7ff">
-              <el-icon class="icon" style="color: #14c9c9"><Tickets /></el-icon>
+          </el-card>
+        </el-col>
+        <el-col :span="6">
+          <el-card shadow="hover" class="stat-card-wrap">
+            <div class="stat-card">
+              <div class="icon-wrap" style="background: #f0e8ff">
+                <el-icon class="icon" style="color: #722ed1"><UserFilled /></el-icon>
+              </div>
+              <div class="info">
+                <div class="value">{{ stats.artistCount || 0 }}</div>
+                <div class="label">艺术家数</div>
+              </div>
             </div>
-            <div class="info">
-              <div class="value">{{ stats.todayReservationCount || 0 }}</div>
-              <div class="label">今日预约</div>
+          </el-card>
+        </el-col>
+        <el-col :span="6">
+          <el-card shadow="hover" class="stat-card-wrap">
+            <div class="stat-card">
+              <div class="icon-wrap" style="background: #e8ffed">
+                <el-icon class="icon" style="color: #52c41a"><Check /></el-icon>
+              </div>
+              <div class="info">
+                <div class="value">{{ stats.checkinCount || 0 }}</div>
+                <div class="label">今日签到</div>
+              </div>
             </div>
-          </div>
-        </el-card>
-      </el-col>
-      <el-col :span="6">
-        <el-card shadow="hover" class="stat-card-wrap">
-          <div class="stat-card">
-            <div class="icon-wrap" style="background: #f0e8ff">
-              <el-icon class="icon" style="color: #722ed1"><UserFilled /></el-icon>
+          </el-card>
+        </el-col>
+      </el-row>
+    </template>
+
+    <!-- 美术馆管理员/员工看到的本馆数据 -->
+    <template v-else>
+      <el-row :gutter="20">
+        <el-col :span="6">
+          <el-card shadow="hover" class="stat-card-wrap">
+            <div class="stat-card">
+              <div class="icon-wrap" style="background: #fff7e8">
+                <el-icon class="icon" style="color: #ff7d00"><Picture /></el-icon>
+              </div>
+              <div class="info">
+                <div class="value">{{ stats.artworkCount || 0 }}</div>
+                <div class="label">本馆艺术品</div>
+              </div>
             </div>
-            <div class="info">
-              <div class="value">{{ stats.artistCount || 0 }}</div>
-              <div class="label">艺术家数</div>
+          </el-card>
+        </el-col>
+        <el-col :span="6">
+          <el-card shadow="hover" class="stat-card-wrap">
+            <div class="stat-card">
+              <div class="icon-wrap" style="background: #ffece8">
+                <el-icon class="icon" style="color: #f53f3f"><Calendar /></el-icon>
+              </div>
+              <div class="info">
+                <div class="value">{{ stats.exhibitionCount || 0 }}</div>
+                <div class="label">本馆展览</div>
+              </div>
             </div>
-          </div>
-        </el-card>
-      </el-col>
-      <el-col :span="6">
-        <el-card shadow="hover" class="stat-card-wrap">
-          <div class="stat-card">
-            <div class="icon-wrap" style="background: #e8ffed">
-              <el-icon class="icon" style="color: #52c41a"><Check /></el-icon>
+          </el-card>
+        </el-col>
+        <el-col :span="6">
+          <el-card shadow="hover" class="stat-card-wrap">
+            <div class="stat-card">
+              <div class="icon-wrap" style="background: #f0e8ff">
+                <el-icon class="icon" style="color: #722ed1"><UserFilled /></el-icon>
+              </div>
+              <div class="info">
+                <div class="value">{{ stats.artistCount || 0 }}</div>
+                <div class="label">本馆艺术家</div>
+              </div>
             </div>
-            <div class="info">
-              <div class="value">{{ stats.checkinCount || 0 }}</div>
-              <div class="label">今日签到</div>
+          </el-card>
+        </el-col>
+        <el-col :span="6">
+          <el-card shadow="hover" class="stat-card-wrap">
+            <div class="stat-card">
+              <div class="icon-wrap" style="background: #f2f3f5">
+                <el-icon class="icon" style="color: #4e5969"><VideoPlay /></el-icon>
+              </div>
+              <div class="info">
+                <div class="value">{{ stats.ongoingExhibitionCount || 0 }}</div>
+                <div class="label">进行中展览</div>
+              </div>
             </div>
-          </div>
-        </el-card>
-      </el-col>
-    </el-row>
+          </el-card>
+        </el-col>
+      </el-row>
+
+      <el-row :gutter="20" style="margin-top: 20px">
+        <el-col :span="6">
+          <el-card shadow="hover" class="stat-card-wrap">
+            <div class="stat-card">
+              <div class="icon-wrap" style="background: #e8f7ff">
+                <el-icon class="icon" style="color: #14c9c9"><Tickets /></el-icon>
+              </div>
+              <div class="info">
+                <div class="value">{{ stats.todayReservationCount || 0 }}</div>
+                <div class="label">今日预约</div>
+              </div>
+            </div>
+          </el-card>
+        </el-col>
+        <el-col :span="6">
+          <el-card shadow="hover" class="stat-card-wrap">
+            <div class="stat-card">
+              <div class="icon-wrap" style="background: #e8ffed">
+                <el-icon class="icon" style="color: #52c41a"><Check /></el-icon>
+              </div>
+              <div class="info">
+                <div class="value">{{ stats.checkinCount || 0 }}</div>
+                <div class="label">今日签到</div>
+              </div>
+            </div>
+          </el-card>
+        </el-col>
+        <el-col :span="6">
+          <el-card shadow="hover" class="stat-card-wrap">
+            <div class="stat-card">
+              <div class="icon-wrap" style="background: #fff0f6">
+                <el-icon class="icon" style="color: #eb2f96"><Document /></el-icon>
+              </div>
+              <div class="info">
+                <div class="value">{{ stats.newsCount || 0 }}</div>
+                <div class="label">新闻资讯</div>
+              </div>
+            </div>
+          </el-card>
+        </el-col>
+        <el-col :span="6">
+          <el-card shadow="hover" class="stat-card-wrap">
+            <div class="stat-card">
+              <div class="icon-wrap" style="background: #e6f7ff">
+                <el-icon class="icon" style="color: #1890ff"><Star /></el-icon>
+              </div>
+              <div class="info">
+                <div class="value">{{ stats.bannerCount || 0 }}</div>
+                <div class="label">轮播图</div>
+              </div>
+            </div>
+          </el-card>
+        </el-col>
+      </el-row>
+    </template>
 
     <!-- 图表区域 -->
     <el-row :gutter="20" style="margin-top: 20px">
@@ -146,8 +262,10 @@
 <script setup>
 import { ref, onMounted, onUnmounted } from 'vue'
 import { getDashboard, getReservationStats, getExhibitionStats } from '@/api/statistics'
+import { useUserStore } from '@/stores/user'
 import * as echarts from 'echarts'
 
+const userStore = useUserStore()
 const stats = ref({})
 const reservationChartRef = ref()
 const exhibitionChartRef = ref()
