@@ -111,6 +111,15 @@ public class JointExhibitionController {
     }
 
     /**
+     * 获取待确认的邀请列表（当前用户作为受邀方）
+     */
+    @GetMapping("/pending-invitations")
+    public Result<List<JointExhibitionVO>> getPendingInvitations() {
+        List<JointExhibitionVO> invitations = jointExhibitionService.getPendingInvitations();
+        return Result.success(invitations);
+    }
+
+    /**
      * 提交参展艺术品
      */
     @PostMapping("/{id}/artworks")

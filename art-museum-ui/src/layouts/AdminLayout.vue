@@ -1,6 +1,6 @@
 <template>
   <el-container class="admin-layout">
-    <el-aside width="220px" class="aside">
+    <el-aside width="220px" class="aside" style="overflow: hidden;">
       <div class="logo">
         {{ isSuperAdmin ? '平台管理系统' : '美术馆管理系统' }}
       </div>
@@ -199,6 +199,7 @@ function handleCommand(command) {
 
 .aside {
   background-color: #1d2129;
+  overflow: hidden !important;
 
   .logo {
     height: 64px;
@@ -212,6 +213,7 @@ function handleCommand(command) {
 
   :deep(.el-menu) {
     border-right: none;
+    overflow: hidden;
   }
 
   :deep(.el-menu-item) {

@@ -309,6 +309,14 @@ public class ReservationServiceImpl implements ReservationService {
 
     @Override
     public List<AvailableTimeSlotVO> getAvailableSlots(Long exhibitionId, LocalDate visitDate) {
+        // 参数验证
+        if (exhibitionId == null) {
+            throw new BusinessException("展览ID不能为空");
+        }
+        if (visitDate == null) {
+            throw new BusinessException("参观日期不能为空");
+        }
+        
         // 检查展览是否存在
         Exhibition exhibition = exhibitionMapper.selectById(exhibitionId);
         if (exhibition == null) {
@@ -316,8 +324,16 @@ public class ReservationServiceImpl implements ReservationService {
         }
 
         // 检查日期是否在展期内
-        if (visitDate.isBefore(exhibition.getStartDate()) || visitDate.isAfter(exhibition.getEndDate())) {
-            throw new BusinessException(ResultCode.BAD_REQUEST);
+        if (exhibition.getStartDate() == null || exhibition.getEndDate() == null) {
+            throw new BusinessException("展览日期未设置");
+        }
+        
+        if (visitDate.isBefore(exhibition.getStartDate())) {
+            throw new BusinessException("参观日期不能早于展览开始日期（" + exhibition.getStartDate() + "）");
+        }
+        
+        if (visitDate.isAfter(exhibition.getEndDate())) {
+            throw new BusinessException("参观日期不能晚于展览结束日期（" + exhibition.getEndDate() + "）");
         }
 
         List<AvailableTimeSlotVO> result = new ArrayList<>();

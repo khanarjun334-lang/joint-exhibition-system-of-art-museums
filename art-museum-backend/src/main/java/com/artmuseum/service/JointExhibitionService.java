@@ -50,4 +50,9 @@ public interface JointExhibitionService {
      * 获取成员列表
      */
     List<JointExhibitionMemberVO> getMembers(Long jointExhibitionId);
+
+    /**
+     * 获取待确认的邀请列表（当前用户作为受邀方）
+     */
+    List<JointExhibitionVO> getPendingInvitations();
 }

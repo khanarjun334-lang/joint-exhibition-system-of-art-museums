@@ -3,6 +3,7 @@ package com.artmuseum.service.impl;
 import com.artmuseum.common.exception.BusinessException;
 import com.artmuseum.common.result.ResultCode;
 import com.artmuseum.common.utils.DataScopeContext;
+import com.artmuseum.common.utils.UserContext;
 import com.artmuseum.dto.JointExhibitionDTO;
 import com.artmuseum.entity.ArtMuseum;
 import com.artmuseum.entity.JointExhibition;
@@ -50,9 +51,13 @@ public class JointExhibitionServiceImpl implements JointExhibitionService {
             Long scopeMuseumId = DataScopeContext.getMuseumId();
             if (scopeMuseumId != null) {
                 // 查询该美术馆参与的所有联展ID
+                // 注意：只显示发起方的联展，或者已确认参与的联展（状态为1）
                 List<JointExhibitionMember> members = memberMapper.selectList(
                     new LambdaQueryWrapper<JointExhibitionMember>()
                         .eq(JointExhibitionMember::getMuseumId, scopeMuseumId)
+                        .and(w -> w.eq(JointExhibitionMember::getRole, 1) // 发起方
+                                  .or()
+                                  .eq(JointExhibitionMember::getStatus, 1)) // 或已确认的参与方
                 );
                 List<Long> jointExhibitionIds = members.stream()
                     .map(JointExhibitionMember::getJointExhibitionId)
@@ -156,14 +161,52 @@ public class JointExhibitionServiceImpl implements JointExhibitionService {
 
     @Override
     public void confirm(Long jointExhibitionId, Long museumId) {
+        // 获取当前用户的美术馆ID
+        Long currentUserMuseumId = UserContext.getMuseumId();
+        
+        // 验证：只有受邀方自己才能确认
+        if (currentUserMuseumId == null || !currentUserMuseumId.equals(museumId)) {
+            throw new BusinessException("只有受邀方才能确认参与");
+        }
+        
         JointExhibitionMember member = getMember(jointExhibitionId, museumId);
+        
+        // 验证：只有待确认状态才能确认
+        if (member.getStatus() != 0) {
+            throw new BusinessException("该邀请已处理，无法重复确认");
+        }
+        
+        // 验证：发起方不能确认自己
+        if (member.getRole() == 1) {
+            throw new BusinessException("发起方无需确认");
+        }
+        
         member.setStatus(1); // 已确认
         memberMapper.updateById(member);
     }
 
     @Override
     public void reject(Long jointExhibitionId, Long museumId) {
+        // 获取当前用户的美术馆ID
+        Long currentUserMuseumId = UserContext.getMuseumId();
+        
+        // 验证：只有受邀方自己才能拒绝
+        if (currentUserMuseumId == null || !currentUserMuseumId.equals(museumId)) {
+            throw new BusinessException("只有受邀方才能拒绝参与");
+        }
+        
         JointExhibitionMember member = getMember(jointExhibitionId, museumId);
+        
+        // 验证：只有待确认状态才能拒绝
+        if (member.getStatus() != 0) {
+            throw new BusinessException("该邀请已处理，无法重复拒绝");
+        }
+        
+        // 验证：发起方不能拒绝自己
+        if (member.getRole() == 1) {
+            throw new BusinessException("发起方无需拒绝");
+        }
+        
         member.setStatus(2); // 已拒绝
         memberMapper.updateById(member);
     }
@@ -237,5 +280,37 @@ public class JointExhibitionServiceImpl implements JointExhibitionService {
             case 2: return "已拒绝";
             default: return "";
         }
+    }
+
+    @Override
+    public List<JointExhibitionVO> getPendingInvitations() {
+        // 获取当前用户的美术馆ID
+        Long currentMuseumId = DataScopeContext.getMuseumId();
+        if (currentMuseumId == null) {
+            return java.util.Collections.emptyList();
+        }
+        
+        // 查询该美术馆待确认的邀请
+        List<JointExhibitionMember> pendingMembers = memberMapper.selectList(
+            new LambdaQueryWrapper<JointExhibitionMember>()
+                .eq(JointExhibitionMember::getMuseumId, currentMuseumId)
+                .eq(JointExhibitionMember::getRole, 2) // 参与方
+                .eq(JointExhibitionMember::getStatus, 0) // 待确认
+        );
+        
+        if (pendingMembers.isEmpty()) {
+            return java.util.Collections.emptyList();
+        }
+        
+        // 获取对应的联展信息
+        List<Long> jointExhibitionIds = pendingMembers.stream()
+            .map(JointExhibitionMember::getJointExhibitionId)
+            .collect(Collectors.toList());
+        
+        List<JointExhibition> jointExhibitions = jointExhibitionMapper.selectBatchIds(jointExhibitionIds);
+        
+        return jointExhibitions.stream()
+            .map(this::toVO)
+            .collect(Collectors.toList());
     }
 }
