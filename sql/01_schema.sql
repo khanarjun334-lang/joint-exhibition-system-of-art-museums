@@ -474,11 +474,11 @@ CREATE TABLE IF NOT EXISTS sys_config (
 
 -- 复合索引：展览ID + 状态
 -- 用于按展览查询预约状态分布
-CREATE INDEX IF NOT EXISTS idx_reservation_exhibition_status ON biz_reservation(exhibition_id, status);
+CREATE INDEX idx_reservation_exhibition_status ON biz_reservation(exhibition_id, status);
 
 -- 复合索引：状态 + 更新时间
 -- 用于查询今日签到数（status=2 且 update_time 为今日）
-CREATE INDEX IF NOT EXISTS idx_reservation_status_update ON biz_reservation(status, update_time);
+CREATE INDEX idx_reservation_status_update ON biz_reservation(status, update_time);
 
 -- ============================================================
 -- 第四部分：性能优化索引
@@ -487,16 +487,16 @@ CREATE INDEX IF NOT EXISTS idx_reservation_status_update ON biz_reservation(stat
 -- biz_artwork 表额外索引
 -- 复合索引：美术馆ID + 分类
 -- 用于按美术馆查询分类分布
-CREATE INDEX IF NOT EXISTS idx_artwork_museum_category ON biz_artwork(museum_id, category_id);
+CREATE INDEX idx_artwork_museum_category ON biz_artwork(museum_id, category_id);
 
 -- biz_exhibition 表额外索引
 -- 复合索引：美术馆ID + 状态
 -- 用于按美术馆查询展览状态分布
-CREATE INDEX IF NOT EXISTS idx_exhibition_museum_status ON biz_exhibition(museum_id, status);
+CREATE INDEX idx_exhibition_museum_status ON biz_exhibition(museum_id, status);
 
 -- 复合索引：美术馆ID + 日期范围
 -- 用于按美术馆查询进行中的展览
-CREATE INDEX IF NOT EXISTS idx_exhibition_museum_dates ON biz_exhibition(museum_id, start_date, end_date);
+CREATE INDEX idx_exhibition_museum_dates ON biz_exhibition(museum_id, start_date, end_date);
 
 -- ============================================================
 -- 第五部分：数据初始化和修复
@@ -513,6 +513,7 @@ WHERE museum_id IS NOT NULL
     WHERE sys_user_museum.user_id = sys_user.id 
       AND sys_user_museum.museum_id = sys_user.museum_id
   );
+
 
 -- ============================================================
 -- 执行说明
@@ -539,7 +540,7 @@ WHERE museum_id IS NOT NULL
 --    - 数据迁移和修复
 --
 -- 6. 索引说明：
---    - 使用 CREATE INDEX IF NOT EXISTS 语法，可安全重复执行
+--    - 如果索引已存在，重复执行会报错但不影响使用
 --    - 建议在数据量较大时，在业务低峰期执行
 --    - 执行后可使用 EXPLAIN 分析查询计划验证索引效果
 --
