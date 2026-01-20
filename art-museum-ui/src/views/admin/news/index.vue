@@ -21,7 +21,7 @@
           </el-select>
         </el-form-item>
         <el-form-item label="分类">
-          <el-select v-model="queryParams.category" placeholder="全部" clearable>
+          <el-select v-model="queryParams.category" placeholder="全部" clearable style="width: 200px">
             <el-option label="新品上线" value="新品上线" />
             <el-option label="展览预告" value="展览预告" />
             <el-option label="活动通知" value="活动通知" />
@@ -29,7 +29,7 @@
           </el-select>
         </el-form-item>
         <el-form-item label="状态">
-          <el-select v-model="queryParams.status" placeholder="全部" clearable>
+          <el-select v-model="queryParams.status" placeholder="全部" clearable style="width: 200px">
             <el-option label="草稿" :value="0" />
             <el-option label="已发布" :value="1" />
             <el-option label="已下架" :value="2" />
@@ -128,7 +128,7 @@
         </el-form-item>
 
         <el-form-item label="分类" prop="category">
-          <el-select v-model="form.category" placeholder="请选择分类">
+          <el-select v-model="form.category" placeholder="请选择分类" style="width: 100%">
             <el-option label="新品上线" value="新品上线" />
             <el-option label="展览预告" value="展览预告" />
             <el-option label="活动通知" value="活动通知" />
@@ -157,13 +157,13 @@
         </el-form-item>
 
         <el-form-item label="关联展览">
-          <el-select v-model="form.exhibitionId" placeholder="请选择展览" clearable filterable>
+          <el-select v-model="form.exhibitionId" placeholder="请选择展览" clearable filterable style="width: 100%">
             <el-option v-for="e in exhibitions" :key="e.id" :label="e.name" :value="e.id" />
           </el-select>
         </el-form-item>
 
         <el-form-item label="关联艺术品">
-          <el-select v-model="form.artworkId" placeholder="请选择艺术品" clearable filterable>
+          <el-select v-model="form.artworkId" placeholder="请选择艺术品" clearable filterable style="width: 100%">
             <el-option v-for="a in artworks" :key="a.id" :label="a.name" :value="a.id" />
           </el-select>
         </el-form-item>

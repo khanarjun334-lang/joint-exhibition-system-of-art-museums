@@ -31,7 +31,7 @@
           />
         </el-form-item>
         <el-form-item label="状态">
-          <el-select v-model="queryParams.status" placeholder="请选择状态" clearable>
+          <el-select v-model="queryParams.status" placeholder="请选择状态" clearable style="width: 200px">
             <el-option label="已预约" :value="1" />
             <el-option label="已签到" :value="2" />
             <el-option label="已取消" :value="0" />

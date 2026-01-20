@@ -12,7 +12,7 @@
           <el-input v-model="queryParams.username" placeholder="请输入用户名" clearable />
         </el-form-item>
         <el-form-item label="角色">
-          <el-select v-model="queryParams.role" placeholder="请选择角色" clearable>
+          <el-select v-model="queryParams.role" placeholder="请选择角色" clearable style="width: 200px">
             <el-option label="超级管理员" value="SUPER_ADMIN" />
             <el-option label="美术馆管理员" value="MUSEUM_ADMIN" />
             <el-option label="美术馆员工" value="MUSEUM_STAFF" />
@@ -20,7 +20,7 @@
           </el-select>
         </el-form-item>
         <el-form-item label="所属美术馆">
-          <el-select v-model="queryParams.museumId" placeholder="请选择美术馆" clearable>
+          <el-select v-model="queryParams.museumId" placeholder="请选择美术馆" clearable style="width: 200px">
             <el-option v-for="museum in museums" :key="museum.id" :label="museum.name" :value="museum.id" />
           </el-select>
         </el-form-item>
@@ -89,7 +89,7 @@
           <el-input v-model="form.phone" placeholder="请输入手机号" />
         </el-form-item>
         <el-form-item label="角色" prop="role">
-          <el-select v-model="form.role" placeholder="请选择角色" @change="handleRoleChange">
+          <el-select v-model="form.role" placeholder="请选择角色" @change="handleRoleChange" style="width: 100%">
             <el-option label="超级管理员" value="SUPER_ADMIN" />
             <el-option label="美术馆管理员" value="MUSEUM_ADMIN" />
             <el-option label="美术馆员工" value="MUSEUM_STAFF" />

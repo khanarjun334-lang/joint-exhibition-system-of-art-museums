@@ -12,7 +12,7 @@
           <el-input v-model="queryParams.keyword" placeholder="请输入名称" clearable />
         </el-form-item>
         <el-form-item label="模板类型">
-          <el-select v-model="queryParams.type" placeholder="全部" clearable>
+          <el-select v-model="queryParams.type" placeholder="全部" clearable style="width: 200px">
             <el-option label="艺术品" value="artwork" />
             <el-option label="展览" value="exhibition" />
             <el-option label="艺术家" value="artist" />
@@ -68,7 +68,7 @@
           <el-input v-model="form.code" :disabled="!!form.id" />
         </el-form-item>
         <el-form-item label="模板类型" prop="type">
-          <el-select v-model="form.type" placeholder="请选择类型">
+          <el-select v-model="form.type" placeholder="请选择类型" style="width: 100%">
             <el-option label="艺术品" value="artwork" />
             <el-option label="展览" value="exhibition" />
             <el-option label="艺术家" value="artist" />

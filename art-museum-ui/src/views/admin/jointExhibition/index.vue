@@ -59,6 +59,7 @@
             v-model="form.initiatorMuseumId" 
             placeholder="请选择美术馆"
             :disabled="isMuseumUser"
+            style="width: 100%"
           >
             <el-option v-for="m in museums" :key="m.id" :label="m.name" :value="m.id" />
           </el-select>

@@ -48,7 +48,7 @@
           <el-input v-model="form.configValue" type="textarea" :rows="3" />
         </el-form-item>
         <el-form-item label="类型" prop="configType">
-          <el-select v-model="form.configType" placeholder="请选择类型">
+          <el-select v-model="form.configType" placeholder="请选择类型" style="width: 100%">
             <el-option label="字符串" value="string" />
             <el-option label="数字" value="number" />
             <el-option label="布尔" value="boolean" />

@@ -9,12 +9,12 @@
       </template>
       <el-form :inline="true" :model="queryParams" @submit.prevent="loadData">
         <el-form-item label="艺术品">
-          <el-select v-model="queryParams.artworkId" placeholder="全部" clearable filterable>
+          <el-select v-model="queryParams.artworkId" placeholder="全部" clearable filterable style="width: 200px">
             <el-option v-for="a in artworks" :key="a.id" :label="a.name" :value="a.id" />
           </el-select>
         </el-form-item>
         <el-form-item label="发布状态">
-          <el-select v-model="queryParams.published" placeholder="全部" clearable>
+          <el-select v-model="queryParams.published" placeholder="全部" clearable style="width: 200px">
             <el-option label="已发布" :value="1" />
             <el-option label="草稿" :value="0" />
           </el-select>
@@ -70,17 +70,17 @@
     <el-dialog v-model="dialogVisible" :title="dialogTitle" width="500px">
       <el-form ref="formRef" :model="form" :rules="rules" label-width="100px">
         <el-form-item label="艺术品" prop="artworkId">
-          <el-select v-model="form.artworkId" placeholder="请选择艺术品" filterable>
+          <el-select v-model="form.artworkId" placeholder="请选择艺术品" filterable style="width: 100%">
             <el-option v-for="a in artworks" :key="a.id" :label="a.name" :value="a.id" />
           </el-select>
         </el-form-item>
         <el-form-item label="页面模板" prop="templateId">
-          <el-select v-model="form.templateId" placeholder="请选择模板">
+          <el-select v-model="form.templateId" placeholder="请选择模板" style="width: 100%">
             <el-option v-for="t in templates" :key="t.id" :label="t.name" :value="t.id" />
           </el-select>
         </el-form-item>
         <el-form-item label="关联艺术家">
-          <el-select v-model="form.artistId" placeholder="请选择艺术家" clearable filterable>
+          <el-select v-model="form.artistId" placeholder="请选择艺术家" clearable filterable style="width: 100%">
             <el-option v-for="a in artists" :key="a.id" :label="a.name" :value="a.id" />
           </el-select>
         </el-form-item>

@@ -171,7 +171,7 @@
     <el-dialog v-model="loanDialogVisible" title="艺术品借出" width="500px">
       <el-form :model="loanForm" label-width="120px">
         <el-form-item label="借入美术馆" required>
-          <el-select v-model="loanForm.toMuseumId" placeholder="请选择借入美术馆">
+          <el-select v-model="loanForm.toMuseumId" placeholder="请选择借入美术馆" style="width: 100%">
             <el-option v-for="m in museums" :key="m.id" :label="m.name" :value="m.id" />
           </el-select>
         </el-form-item>

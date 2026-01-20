@@ -10,13 +10,13 @@
 
       <el-form :inline="true" :model="queryParams" @submit.prevent="loadData">
         <el-form-item label="位置">
-          <el-select v-model="queryParams.position" placeholder="全部" clearable>
+          <el-select v-model="queryParams.position" placeholder="全部" clearable style="width: 200px">
             <el-option label="首页" value="home" />
             <el-option label="用户首页" value="user" />
           </el-select>
         </el-form-item>
         <el-form-item label="状态">
-          <el-select v-model="queryParams.status" placeholder="全部" clearable>
+          <el-select v-model="queryParams.status" placeholder="全部" clearable style="width: 200px">
             <el-option label="启用" :value="1" />
             <el-option label="禁用" :value="0" />
           </el-select>
@@ -115,7 +115,7 @@
         </el-form-item>
 
         <el-form-item label="链接类型" prop="linkType">
-          <el-select v-model="form.linkType" placeholder="请选择链接类型">
+          <el-select v-model="form.linkType" placeholder="请选择链接类型" style="width: 100%">
             <el-option label="新闻" value="news" />
             <el-option label="展览" value="exhibition" />
             <el-option label="艺术品" value="artwork" />
