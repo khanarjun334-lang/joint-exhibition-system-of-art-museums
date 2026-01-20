@@ -1,6 +1,6 @@
 <template>
   <el-container class="admin-layout">
-    <el-aside width="220px" class="aside" style="overflow: hidden;">
+    <el-aside width="220px" class="aside">
       <div class="logo">
         {{ isSuperAdmin ? '平台管理系统' : '美术馆管理系统' }}
       </div>
@@ -10,6 +10,7 @@
         background-color="#1d2129"
         text-color="#c9cdd4"
         active-text-color="#fff"
+        class="sidebar-menu"
       >
         <el-menu-item index="/admin/dashboard">
           <el-icon><DataAnalysis /></el-icon>
@@ -28,17 +29,15 @@
             <el-icon><OfficeBuilding /></el-icon>
             <span>美术馆管理</span>
           </el-menu-item>
+          <el-menu-item index="/admin/category">
+            <el-icon><Menu /></el-icon>
+            <span>分类管理</span>
+          </el-menu-item>
         </template>
         
         <!-- 基础管理功能 -->
         <el-divider style="margin: 12px 16px; border-color: rgba(255,255,255,0.1);" />
         <div style="padding: 8px 20px; color: #86909c; font-size: 12px;">业务管理</div>
-        
-        <!-- 分类管理（仅超级管理员可见，因为是全局共享） -->
-        <el-menu-item v-if="isSuperAdmin" index="/admin/category">
-          <el-icon><Menu /></el-icon>
-          <span>分类管理</span>
-        </el-menu-item>
         
         <el-menu-item index="/admin/artwork">
           <el-icon><Picture /></el-icon>
@@ -56,12 +55,15 @@
           <el-icon><Tickets /></el-icon>
           <span>预约管理</span>
         </el-menu-item>
+        <el-menu-item v-if="isSuperAdmin" index="/admin/artist">
+          <el-icon><Avatar /></el-icon>
+          <span>艺术家管理</span>
+        </el-menu-item>
         
         <!-- CMS内容管理 -->
         <el-divider style="margin: 12px 16px; border-color: rgba(255,255,255,0.1);" />
         <div style="padding: 8px 20px; color: #86909c; font-size: 12px;">内容管理</div>
         
-        <!-- 轮播图管理（仅超级管理员可见，因为是全局共享） -->
         <el-menu-item v-if="isSuperAdmin" index="/admin/banner">
           <el-icon><Picture /></el-icon>
           <span>轮播图管理</span>
@@ -72,16 +74,9 @@
           <span>新闻管理</span>
         </el-menu-item>
         
-        <!-- 页面模板（仅超级管理员可见，因为是全局共享） -->
         <el-menu-item v-if="isSuperAdmin" index="/admin/template">
           <el-icon><Files /></el-icon>
           <span>页面模板</span>
-        </el-menu-item>
-        
-        <!-- 艺术家管理（仅超级管理员可见，因为是全局共享） -->
-        <el-menu-item v-if="isSuperAdmin" index="/admin/artist">
-          <el-icon><Avatar /></el-icon>
-          <span>艺术家管理</span>
         </el-menu-item>
         
         <el-menu-item index="/admin/artwork-content">
@@ -199,7 +194,9 @@ function handleCommand(command) {
 
 .aside {
   background-color: #1d2129;
-  overflow: hidden !important;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
 
   .logo {
     height: 64px;
@@ -209,11 +206,35 @@ function handleCommand(command) {
     font-size: 18px;
     font-weight: 600;
     border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    flex-shrink: 0;
+  }
+
+  .sidebar-menu {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    
+    /* 自定义滚动条样式 - 更细更美观 */
+    &::-webkit-scrollbar {
+      width: 4px;
+    }
+    
+    &::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    
+    &::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 2px;
+      
+      &:hover {
+        background: rgba(255, 255, 255, 0.25);
+      }
+    }
   }
 
   :deep(.el-menu) {
     border-right: none;
-    overflow: hidden;
   }
 
   :deep(.el-menu-item) {
